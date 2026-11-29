@@ -1,0 +1,18 @@
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+
+export component TitleText inherits Text {
+    overflow: elide;
+    color: Theme.current.text;
+    font-size: Style.current.text;
+}
+export component Body inherits Text {
+    overflow: elide;
+    color: Theme.current.text;
+    font-size: Style.current.text;
+}
+export component Muted inherits Text {
+    overflow: elide;
+    color: Theme.current.muted;
+    font-size: Style.current.muted;
+}

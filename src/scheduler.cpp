@@ -14,6 +14,7 @@
 
 using nlohmann::json;
 
+namespace Scheduler {
 std::string multiply_string(const std::string& string, int times) {
     std::string result;
     for (int i = 0; i < times; i++) {
@@ -390,4 +391,4 @@ Timetable build_timetable(const Constraints& constraints) {
     }
     return timetable;
 }
-
+}

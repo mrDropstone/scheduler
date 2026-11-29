@@ -1,0 +1,267 @@
+import { Subject, Teacher } from "../types.slint";
+import { AppActions, AppAction } from "../globals.slint";
+import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
+import {
+    HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName,
+    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted
+} from "../components/index.slint";
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+import { AppData } from "../state.slint";
+import { AppAction, AppActions } from "../globals.slint";
+
+
+component SubjectConfig inherits CardWithName {
+    name: "Subjects";
+    description: "subject names and difficulties";
+
+    HorizontalBorder {
+        x: 0px;
+        width: parent.width;
+    }
+    VerticalLayout {
+        x: 20px;
+        width: 100%;
+        spacing: Style.current.spacing-sm;
+        padding-top: 20px;
+
+        for subject[index] in AppData.subjects: Text {
+            Rectangle {
+                x: 0px;
+
+                HorizontalLayout {
+                    spacing: 20px;
+
+                    CustomEdit {
+                        input <=> subject.name;
+                        width: 300px;
+                    }
+                    CustomEdit {
+                        input <=> subject.difficulty;
+                        input-type: number;
+                        width: 100px;
+                    }
+                    Cross {
+                        clicked => {
+                            AppData.subjects.remove(index);
+                        }
+                    }
+                }
+            }
+        }
+        ActionButton {
+            x: 0px;
+            width: 200px;
+            text: "+ Добавить предмет";
+
+            clicked => {
+                AppData.subjects.push({});
+            }
+        }
+    }
+}
+
+component TeacherConfig inherits CardWithName {
+    in-out property <int> teacher_index: -1;
+
+    name: "Учителя";
+    description: "имена и занятость";
+
+    HorizontalBorder {
+        x: 0px;
+        width: parent.width;
+    }
+    VerticalLayout {
+        x: 20px;
+        width: 100%;
+        spacing: Style.current.spacing-sm;
+        padding-top: 20px;
+
+        FlexboxLayout {
+            spacing: 8px;
+            cross-axis-line-alignment: start;
+
+            for teacher[index] in AppData.teachers : Card {
+                property <bool> is-selected: index == root.teacher_index;
+
+                preferred-width: 150px;
+                height: 40px;
+                background: is-selected ? Theme.current.accent-soft : Theme.current.surface-2;
+                border-color: is-selected ? Theme.current.border-strong : Theme.current.border-faint;
+
+                TouchArea {
+                    preferred-width: parent.preferred-width;
+                    height: parent.height;
+                    clicked => {
+                        root.teacher_index = index;
+                    }
+                    HorizontalLayout {
+                        alignment: space-between;
+                        Muted {
+                            text: teacher.name;
+                        }
+                        Cross {
+                            y: -5px;
+                            clicked => {
+                                AppData.teachers.remove(index);
+                            }
+                        }
+                    }
+                }
+            }
+            Card {
+                preferred-width: 150px;
+                height: 40px;
+                background: Theme.current.surface;
+                border-color: Theme.current.border;
+
+                TextInput {
+                    color: Theme.current.text;
+                    font-size: Style.current.muted;
+                    accepted => {
+                        AppData.teachers.push({name: self.text, unavailability: []});
+                        self.text = "";
+                        root.teacher_index = AppData.teachers.length - 1;
+                    }
+                }
+            }
+        }
+        if teacher_index != -1 : VerticalLayout {
+            HorizontalLayout {
+                alignment: start;
+
+                Text {
+                    y: 5px;
+                    text: "Name:";
+                    color: Theme.current.text;
+                    font-size: Style.current.text;
+                }
+                CustomEdit {
+                    property <int> john-watching-index: root.teacher_index;
+                    input: AppData.teachers[root.teacher_index].name;
+                    width: 200px;
+                    height: 40px;
+                    
+                    edited => {
+                        AppData.teachers[root.teacher_index].name = self.input;
+                    }
+                    changed john-watching-index => {
+                        self.input = AppData.teachers[root.teacher_index].name
+                    }
+                }
+            }
+            Text {
+                text: "Unavailability:";
+                color: Theme.current.text;
+                font-size: Style.current.text;
+            }
+            Card {
+                width: 90%;
+                height: 200px;
+                for day[day] in AppData.teachers[root.teacher-index].unavailability : HorizontalLayout {
+                    for period[period] in day : VerticalLayout {
+                        Card {}
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ClassesConfig inherits CardWithName {
+    name: "Classes";
+    description: "class names, course, daily limits";
+
+    HorizontalBorder {
+        x: 0px;
+        width: parent.width;
+    } 
+    VerticalLayout {
+        spacing: 10px;
+
+        for class[index] in AppData.classes : Card {
+            clip: true;
+            background: Theme.current.surface-2;
+            border-color: Theme.current.border;
+            preferred-height: 200px;
+
+            HorizontalLayout {
+                spacing: 10px;
+                alignment: start;
+
+                NamedEdit {
+                    name: "name";
+                    preferred-input-width: 200px;
+                }
+                VerticalBorder {}
+                NamedEdit {
+                    name: "days";
+                    input-type: InputType.number;
+                }
+                VerticalBorder {}
+                NamedEdit {
+                    name: "lessons";
+                    input-type: InputType.number;
+                }
+                VerticalBorder {}
+                NamedEdit {
+                    name: "max difficulty";
+                    input-type: InputType.number;
+                }
+                Cross {
+                    clicked => {
+                        AppData.classes.remove(index);
+                    }
+                }
+            }
+            for info[index] in class.info : HorizontalLayout {
+                combo-box := ComboBox {
+                    width: 100px;
+                    model: [];
+                    current-index: 0;
+                }
+                in-out property <[Teacher]> teachers-watcher: AppData.teachers;
+
+                changed teachers-watcher => {
+                }
+            }
+        }
+    }
+    ActionButton {
+        x: 20px;
+        width: 200px;
+        text: "+ Добавить класс";
+        clicked => {
+            AppData.classes.push({name: "Gregory", info: [
+                {subject:"Guobian", lessons: 42}
+            ]});
+        }
+    }
+}
+
+export component Constraints inherits VerticalBox {
+    height: 100%;
+    width: 100%;
+    padding-right: 0px;
+
+    Title {
+        title-text: "Constraints";
+    }
+    Flickable {
+        height: 100%;
+        width: 100%;
+        content-height: 2000px;
+        content-width: self.width;
+
+        VerticalBox {
+            width: 100%;
+            spacing: Style.current.spacing-sm; 
+            padding-top: Style.current.card-padding-top;
+            padding-right: 40px;
+
+            SubjectConfig {}
+            TeacherConfig {}
+            ClassesConfig {}
+        }
+    }
+}

@@ -1,0 +1,33 @@
+export struct StyleTokens {
+    text: length,
+    muted: length,
+    accent: length,
+    action: length,
+
+    border: length,
+    card-radius: length,
+    card-padding-top: length,
+    spacing-sm: length,
+
+    action-radius: length,
+    table-spacing: length,
+    table-width: length,
+}
+
+export global Style {
+    out property <StyleTokens> basic: {
+        text: 15pt,
+        muted: 11.5pt,
+        accent: 13.5pt,
+        action: 10px,
+        border: 1px,
+        card-radius: 10px,
+        card-padding-top: 10px,
+        spacing-sm: 20px,
+        action-radius: 8px,
+        table-spacing: 5px,
+        table-width: 100px,
+    };
+
+    in-out property <StyleTokens> current: basic;
+}

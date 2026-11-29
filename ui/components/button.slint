@@ -1,0 +1,141 @@
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+
+export component CustomButton inherits Rectangle {
+    in property <string> text;
+    in property <color> bg-color: Theme.current.accent-soft;
+    in property <color> hover-color: Theme.current.accent-hover;
+    in property <color> color-border: Theme.current.accent-soft;
+    in property <color> border-hover-color: Theme.current.accent-hover;
+
+    in property <color> text-color: Theme.current.text;
+    in property <length> font-size: Style.current.muted;
+    border-radius: 5px;
+    border-color: Theme.current.border;
+    border-width: Style.current.border;
+
+    in property <bool> enabled: true;
+
+    callback clicked();
+
+    background: touch.has-hover ? root.hover-color : root.bg-color;
+
+    animate background {
+        duration: 120ms;
+        easing: ease-out;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            root.clicked();
+        }
+    }
+    
+    Text {
+        text: root.text;
+        color: text-color;
+        font-size: Style.current.text;
+    }
+
+    height: 40px;
+}
+
+export component SideButton inherits Rectangle {
+    border-radius: 5px;
+    border-width: Style.current.border;
+    height: 40px;
+    background: active ? Theme.current.accent-soft : 
+    touch.has-hover ? Theme.current.hover : Theme.current.surface;
+
+    in property <bool> active;
+    in property <string> text;
+
+    callback clicked();
+
+    animate background {
+        duration: 120ms;
+        easing: ease-out;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+    Text {
+        text: root.text;
+        color: active ? Theme.current.accent : Theme.current.muted;
+        font-size: Style.current.text;
+    }
+}
+
+
+export component ActionButton inherits Rectangle {
+    border-radius: Style.current.action-radius;
+    border-color: Theme.current.border;
+    border-width: Style.current.border;
+    height: 40px;
+    background: touch.has-hover ? Theme.current.border : Theme.current.surface;
+
+    in property <string> text;
+
+    callback clicked();
+
+
+    animate background {
+        duration: 120ms;
+        easing: ease-out;
+    }
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+    Text {
+        text: root.text;
+        color: Theme.current.text;
+        font-size: Style.current.text;
+    }
+}
+
+export component SwitchButton inherits Rectangle {
+    border-radius: Style.current.action-radius;
+    background: active ? Theme.current.surface-2 : Theme.current.surface-3;
+    height: 40px;
+    preferred-width: 120px;
+
+    in property <bool> active;
+    in property <string> text;
+    in property <length> font-size: Style.current.text;
+
+    callback clicked();
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+    Text {
+        text: root.text;
+        color: Theme.current.text;
+        font-size: root.font-size;
+    }
+}
+
+
+export component Cross inherits Text {
+    text: "×"; // A bit of a chicken approach
+    color: Theme.current.muted;
+    font-size: 25px;
+    height: 30px;
+
+    callback clicked();
+
+    TouchArea {
+        width: parent.width;
+        height: parent.width;
+        clicked => root.clicked();
+    }
+}

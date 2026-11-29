@@ -1,0 +1,104 @@
+import { VerticalBox, ListView, Button } from "std-widgets.slint";
+import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, Title, SwitchButton } from "../components/index.slint";
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+import { AppData } from "../state.slint";
+
+export component Timetable inherits VerticalBox {
+    VerticalBox {
+        height: 100%;
+        width: 100%;
+        padding-right: 0px;
+
+        Title {
+            title-text: "Timetable";
+        }
+        Flickable {
+            height: 100%;
+            width: 100%;
+            content-height: 2000px;
+
+            VerticalBox {
+                width: 100%;
+                spacing: Style.current.spacing-sm; 
+                padding-top: Style.current.card-padding-top;
+
+                Card {
+                    width: (parent.width - 40px);
+                    x: (parent.width - self.width) / 2;
+
+                    property <int> part: 0;
+                    property <int> class-index: -1;
+
+                    Card {
+                        height: 60px;
+                        width: 260px;
+                        background: Theme.current.surface-3;
+                        border-color: Theme.current.surface-3;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            SwitchButton {
+                                active: part == 0;
+                                text: "Ученики";
+                                clicked => {
+                                    part = 0;
+                                }
+                            }
+                            SwitchButton {
+                                active: part == 1;
+                                text: "Учителя";
+                                clicked => {
+                                    part = 1;
+                                }
+                            }
+                        }
+                    }
+                    HorizontalBorder {
+                        x: 0px;
+                        width: parent.width;
+                    }
+                    if part == 0 : FlexboxLayout {
+                        spacing: 8px;
+                        cross-axis-line-alignment: start;
+
+                        for class[index] in AppData.timetable.classes : Card {
+                            background: class-index == index ? Theme.current.surface-2 : Theme.current.surface-3;
+
+                            Text {
+                                text: class.name;
+                                color: Theme.current.text;
+                                font-size: Style.current.muted;
+
+                                TouchArea {
+                                    y: 0px;
+                                    clicked => {
+                                        class-index = index;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if class-index < AppData.timetable.classes.length && class-index != -1 : HorizontalLayout {
+                        spacing: Style.current.table-spacing;
+                        width: Style.current.table-width;
+
+                        for day in AppData.timetable.classes[class-index].timetable : VerticalLayout {
+                            spacing: Style.current.table-spacing;
+
+                            for period in day : Card {
+                                Text {
+                                    text: period;
+                                    color: Theme.current.text;
+                                    font-size: Style.current.muted;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

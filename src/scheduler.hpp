@@ -11,6 +11,7 @@
 
 using nlohmann::json;
 
+namespace Scheduler {
 std::string multiply_string(const std::string& string, int times);
 
 struct Constraints {
@@ -61,3 +62,4 @@ struct Timetable {
 
 
 Timetable build_timetable(const Constraints& constraints);
+}

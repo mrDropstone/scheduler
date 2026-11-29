@@ -57,13 +57,33 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/lohman/code/projects/cp_scheduler
+CMAKE_SOURCE_DIR = /home/lohman/code/projects/scheduler
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/lohman/code/projects/cp_scheduler/build
+CMAKE_BINARY_DIR = /home/lohman/code/projects/scheduler/build
 
 #=============================================================================
 # Targets provided globally by CMake.
+
+# Special rule for the target package
+package: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Run CPack packaging tool..."
+	/usr/bin/cpack --config ./CPackConfig.cmake
+.PHONY : package
+
+# Special rule for the target package
+package/fast: package
+.PHONY : package/fast
+
+# Special rule for the target package_source
+package_source:
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Run CPack packaging tool for source..."
+	/usr/bin/cpack --config ./CPackSourceConfig.cmake /home/lohman/code/projects/scheduler/build/CPackSourceConfig.cmake
+.PHONY : package_source
+
+# Special rule for the target package_source
+package_source/fast: package_source
+.PHONY : package_source/fast
 
 # Special rule for the target edit_cache
 edit_cache:
@@ -85,11 +105,56 @@ rebuild_cache:
 rebuild_cache/fast: rebuild_cache
 .PHONY : rebuild_cache/fast
 
+# Special rule for the target list_install_components
+list_install_components:
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Available install components are: \"Unspecified\""
+.PHONY : list_install_components
+
+# Special rule for the target list_install_components
+list_install_components/fast: list_install_components
+.PHONY : list_install_components/fast
+
+# Special rule for the target install
+install: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Install the project..."
+	/usr/bin/cmake -P cmake_install.cmake
+.PHONY : install
+
+# Special rule for the target install
+install/fast: preinstall/fast
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Install the project..."
+	/usr/bin/cmake -P cmake_install.cmake
+.PHONY : install/fast
+
+# Special rule for the target install/local
+install/local: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Installing only the local directory..."
+	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
+.PHONY : install/local
+
+# Special rule for the target install/local
+install/local/fast: preinstall/fast
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Installing only the local directory..."
+	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
+.PHONY : install/local/fast
+
+# Special rule for the target install/strip
+install/strip: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Installing the project stripped..."
+	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
+.PHONY : install/strip
+
+# Special rule for the target install/strip
+install/strip/fast: preinstall/fast
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Installing the project stripped..."
+	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
+.PHONY : install/strip/fast
+
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/lohman/code/projects/cp_scheduler/build/CMakeFiles /home/lohman/code/projects/cp_scheduler/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lohman/code/projects/scheduler/build/CMakeFiles /home/lohman/code/projects/scheduler/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/lohman/code/projects/cp_scheduler/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lohman/code/projects/scheduler/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -128,6 +193,160 @@ scheduler: cmake_check_build_system
 scheduler/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/build
 .PHONY : scheduler/fast
+
+#=============================================================================
+# Target rules for targets named _cargo-build_slint_cpp
+
+# Build rule for target.
+_cargo-build_slint_cpp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 _cargo-build_slint_cpp
+.PHONY : _cargo-build_slint_cpp
+
+# fast build rule for target.
+_cargo-build_slint_cpp/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/_cargo-build_slint_cpp.dir/build.make _deps/slint-build/CMakeFiles/_cargo-build_slint_cpp.dir/build
+.PHONY : _cargo-build_slint_cpp/fast
+
+#=============================================================================
+# Target rules for targets named cargo-build_slint_cpp
+
+# Build rule for target.
+cargo-build_slint_cpp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-build_slint_cpp
+.PHONY : cargo-build_slint_cpp
+
+# fast build rule for target.
+cargo-build_slint_cpp/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-build_slint_cpp.dir/build.make _deps/slint-build/CMakeFiles/cargo-build_slint_cpp.dir/build
+.PHONY : cargo-build_slint_cpp/fast
+
+#=============================================================================
+# Target rules for targets named cargo-prebuild_slint_cpp
+
+# Build rule for target.
+cargo-prebuild_slint_cpp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-prebuild_slint_cpp
+.PHONY : cargo-prebuild_slint_cpp
+
+# fast build rule for target.
+cargo-prebuild_slint_cpp/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-prebuild_slint_cpp.dir/build.make _deps/slint-build/CMakeFiles/cargo-prebuild_slint_cpp.dir/build
+.PHONY : cargo-prebuild_slint_cpp/fast
+
+#=============================================================================
+# Target rules for targets named cargo-prebuild
+
+# Build rule for target.
+cargo-prebuild: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-prebuild
+.PHONY : cargo-prebuild
+
+# fast build rule for target.
+cargo-prebuild/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-prebuild.dir/build.make _deps/slint-build/CMakeFiles/cargo-prebuild.dir/build
+.PHONY : cargo-prebuild/fast
+
+#=============================================================================
+# Target rules for targets named cargo-clean_slint_cpp
+
+# Build rule for target.
+cargo-clean_slint_cpp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-clean_slint_cpp
+.PHONY : cargo-clean_slint_cpp
+
+# fast build rule for target.
+cargo-clean_slint_cpp/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-clean_slint_cpp.dir/build.make _deps/slint-build/CMakeFiles/cargo-clean_slint_cpp.dir/build
+.PHONY : cargo-clean_slint_cpp/fast
+
+#=============================================================================
+# Target rules for targets named cargo-clean
+
+# Build rule for target.
+cargo-clean: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-clean
+.PHONY : cargo-clean
+
+# fast build rule for target.
+cargo-clean/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-clean.dir/build.make _deps/slint-build/CMakeFiles/cargo-clean.dir/build
+.PHONY : cargo-clean/fast
+
+#=============================================================================
+# Target rules for targets named _cargo-build_slint-compiler
+
+# Build rule for target.
+_cargo-build_slint-compiler: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 _cargo-build_slint-compiler
+.PHONY : _cargo-build_slint-compiler
+
+# fast build rule for target.
+_cargo-build_slint-compiler/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/_cargo-build_slint-compiler.dir/build.make _deps/slint-build/CMakeFiles/_cargo-build_slint-compiler.dir/build
+.PHONY : _cargo-build_slint-compiler/fast
+
+#=============================================================================
+# Target rules for targets named cargo-build_slint-compiler
+
+# Build rule for target.
+cargo-build_slint-compiler: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-build_slint-compiler
+.PHONY : cargo-build_slint-compiler
+
+# fast build rule for target.
+cargo-build_slint-compiler/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-build_slint-compiler.dir/build.make _deps/slint-build/CMakeFiles/cargo-build_slint-compiler.dir/build
+.PHONY : cargo-build_slint-compiler/fast
+
+#=============================================================================
+# Target rules for targets named cargo-prebuild_slint-compiler
+
+# Build rule for target.
+cargo-prebuild_slint-compiler: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-prebuild_slint-compiler
+.PHONY : cargo-prebuild_slint-compiler
+
+# fast build rule for target.
+cargo-prebuild_slint-compiler/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-prebuild_slint-compiler.dir/build.make _deps/slint-build/CMakeFiles/cargo-prebuild_slint-compiler.dir/build
+.PHONY : cargo-prebuild_slint-compiler/fast
+
+#=============================================================================
+# Target rules for targets named cargo-clean_slint-compiler
+
+# Build rule for target.
+cargo-clean_slint-compiler: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 cargo-clean_slint-compiler
+.PHONY : cargo-clean_slint-compiler
+
+# fast build rule for target.
+cargo-clean_slint-compiler/fast:
+	$(MAKE) $(MAKESILENT) -f _deps/slint-build/CMakeFiles/cargo-clean_slint-compiler.dir/build.make _deps/slint-build/CMakeFiles/cargo-clean_slint-compiler.dir/build
+.PHONY : cargo-clean_slint-compiler/fast
+
+slint_generated_main_1.o: slint_generated_main_1.cpp.o
+.PHONY : slint_generated_main_1.o
+
+# target to build an object file
+slint_generated_main_1.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/slint_generated_main_1.cpp.o
+.PHONY : slint_generated_main_1.cpp.o
+
+slint_generated_main_1.i: slint_generated_main_1.cpp.i
+.PHONY : slint_generated_main_1.i
+
+# target to preprocess a source file
+slint_generated_main_1.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/slint_generated_main_1.cpp.i
+.PHONY : slint_generated_main_1.cpp.i
+
+slint_generated_main_1.s: slint_generated_main_1.cpp.s
+.PHONY : slint_generated_main_1.s
+
+# target to generate assembly for a file
+slint_generated_main_1.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/slint_generated_main_1.cpp.s
+.PHONY : slint_generated_main_1.cpp.s
 
 src/csv.o: src/csv.cpp.o
 .PHONY : src/csv.o
@@ -208,8 +427,27 @@ help:
 	@echo "... clean"
 	@echo "... depend"
 	@echo "... edit_cache"
+	@echo "... install"
+	@echo "... install/local"
+	@echo "... install/strip"
+	@echo "... list_install_components"
+	@echo "... package"
+	@echo "... package_source"
 	@echo "... rebuild_cache"
+	@echo "... _cargo-build_slint-compiler"
+	@echo "... _cargo-build_slint_cpp"
+	@echo "... cargo-build_slint-compiler"
+	@echo "... cargo-build_slint_cpp"
+	@echo "... cargo-clean"
+	@echo "... cargo-clean_slint-compiler"
+	@echo "... cargo-clean_slint_cpp"
+	@echo "... cargo-prebuild"
+	@echo "... cargo-prebuild_slint-compiler"
+	@echo "... cargo-prebuild_slint_cpp"
 	@echo "... scheduler"
+	@echo "... slint_generated_main_1.o"
+	@echo "... slint_generated_main_1.i"
+	@echo "... slint_generated_main_1.s"
 	@echo "... src/csv.o"
 	@echo "... src/csv.i"
 	@echo "... src/csv.s"

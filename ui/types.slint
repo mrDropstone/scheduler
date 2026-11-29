@@ -1,0 +1,32 @@
+export struct Subject {
+    name: string,
+    difficulty: string,
+}
+
+export struct Teacher {
+    name: string,
+    unavailability: [[bool]] = [
+        [false, false, false, false, false],
+        [false, false, false, false, false], 
+        [false, false, false, false, false],
+        [false, false, false, false, false],
+        [false, false, false, false, false]
+    ],
+}
+
+export struct Class {
+    name: string,
+    info: [
+        {subject: string, teachers: [string], lessons: int}
+    ],
+}
+
+export struct TimetableEntry {
+    name: string,
+    timetable: [[string]],
+}
+
+export struct Timetable {
+    classes: [TimetableEntry],
+    teachers: [TimetableEntry]
+}

@@ -5,13 +5,14 @@ import { VerticalBox } from "std-widgets.slint";
 export component Card inherits Rectangle {
     background: Theme.current.surface;
 
-    border-radius: Style.current.radius;
+    border-radius: Style.current.card-radius;
     border-width: Style.current.border;
     border-color: Theme.current.border;
     height: content.preferred-height;
+    in-out property <length> top-padding : Style.current.card-padding-top;
 
     content := VerticalLayout {
-        padding: Style.current.padding-top;
+        padding: root.top-padding;
         spacing: Style.current.spacing-sm;
         alignment: start;
         @children
@@ -23,19 +24,19 @@ export component CardWithName inherits Card {
     in property <string> description;
 
     VerticalBox {
-        padding: Style.current.padding-top;
+        padding: Style.current.card-padding-top;
         spacing: 8px;
         padding-right: 20px;
         Text {
             text: name;
             font-size: Style.current.text;
             font-weight: FontWeight.bold;
-            color: white;
+            color: Theme.current.text;
         }
         Text {
             text: description;
             font-size: Style.current.muted;
-            color: #9BA2B0;
+            color: Theme.current.muted;
         }
     }
 }

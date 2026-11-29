@@ -1,0 +1,61 @@
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+import { VerticalBox } from "std-widgets.slint";
+
+export component CustomEdit inherits Rectangle {
+    height: 30px;
+    background: Theme.current.surface;
+    border-radius: 5px;
+    border-width: Style.current.border;
+    border-color: Theme.current.border;
+    in property <InputType> input-type: text;
+    in-out property <string> input;
+    callback accepted();
+    callback edited();
+    
+    TextInput {
+        text <=> input;
+        input-type: root.input-type;
+        x: 10px;
+        y: (parent.height - 0.7 * self.height) / 2;
+        font-size: 0.5 * parent.height;
+        color: Theme.current.text;
+
+        accepted => {
+            root.accepted();
+        }
+        edited => {
+            root.edited();
+        }
+    }
+}
+
+
+export component NamedEdit inherits HorizontalLayout {
+    spacing: 10px;
+    alignment: start;
+    in-out property <length> preferred-input-width: 50px;
+    in-out property <string> name;
+    in-out property <string> input;
+    in-out property <InputType> input-type: text;
+    in-out property <int> max-length;
+
+    Text {
+        y: 5px;
+        font-size: Style.current.muted;
+        color: Theme.current.text;
+        text: root.name;
+        overflow: elide;
+    }
+    CustomEdit {
+        input <=> root.input;
+        preferred-width: root.preferred-input-width;
+        input-type: root.input-type;
+
+        edited => {
+            if input.character-count > root.max-length {
+                
+            }
+        }
+    }
+}

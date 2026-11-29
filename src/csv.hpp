@@ -3,6 +3,7 @@
 #include <string>
 
 
+namespace Scheduler {
 class CSV {
 private:
     std::vector<std::string> _data;
@@ -25,3 +26,4 @@ public:
 };
 
 CSV parse_csv(const std::string& path);
+}
