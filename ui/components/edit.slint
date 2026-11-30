@@ -47,7 +47,7 @@ export component NamedEdit inherits HorizontalLayout {
         text: root.name;
         overflow: elide;
     }
-    CustomEdit {
+    edit := CustomEdit {
         input <=> root.input;
         preferred-width: root.preferred-input-width;
         input-type: root.input-type;

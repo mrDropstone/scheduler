@@ -31,6 +31,12 @@ json Constraints::to_json() const {
     json result;
     result = json::object();
     result = std::map<std::string, std::map<std::string, std::vector<std::vector<int>>>>();
+    auto& json_subjects_ref = result["subjects"];
+    for (auto& subject : subjects) {
+        json_subjects_ref[subject.name] = json::object();
+        json_subjects_ref[subject.name]["difficulty"] = subject.difficulty;
+    }
+
     auto& json_teachers_ref = result["teachers"];
     for (auto& teacher : teachers) {
         json_teachers_ref[teacher.name] = json::object();

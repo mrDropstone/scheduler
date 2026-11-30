@@ -4,6 +4,18 @@
 #include "main.h"
 #include <iostream>
 #include <tuple>
+#include <string_view>
+#include <charconv>
+
+int slint_string_to_int(const slint::SharedString& string) {
+    std::string_view s = string;
+    int value = 0;
+    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
+    if (ec == std::errc()) {
+        return value;
+    }
+    return 0; // TODO : DO NOT FORGET THIS
+}
 
 
 class App {
@@ -12,6 +24,7 @@ private:
     const AppData& app_data = ui->global<AppData>();
     const AppActions& app_actions = ui->global<AppActions>();
     std::shared_ptr<slint::VectorModel<Subject>> subjects_model = std::make_shared<slint::VectorModel<Subject>>();
+    std::shared_ptr<slint::VectorModel<slint::SharedString>> subjects_combo_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
     std::shared_ptr<slint::VectorModel<Teacher>> teachers_model = std::make_shared<slint::VectorModel<Teacher>>();
     std::shared_ptr<slint::VectorModel<Class>> classes_model = std::make_shared<slint::VectorModel<Class>>();
     Timetable timetable_model; 
@@ -26,20 +39,36 @@ public:
         app_data.set_timetable(timetable_model);
 
         app_actions.on_trigger([this](AppAction action) {
-            generate();
+            switch (action) {
+                case AppAction::Generate: 
+                    generate();
+                    break;
+                case AppAction::UpdatedSubjects:
+                    update_subjects_combo();
+                    break;
+                default:
+                    std::cout << "Unexpected callback message.\n" << std::endl;
+                    break;
+            }
         });
 
         ui->run();
     }
+    void update_subjects_combo() {
+        subjects_combo_model->clear();
+        for (int i = 0; i < app_data.get_subjects()->row_count(); i++) {
+            subjects_combo_model->push_row(subjects_model->row_data(i)->name);
+        }
+        std::cout << "updated subject_combo" << std::endl;
+    }
     void generate() {
         auto constraints = extract_constraints();
-        std::cout << constraints.to_json().dump(4);
         auto timetable = Scheduler::build_timetable(constraints);
         std::ofstream output("result.csv");
         output << timetable.to_csv().dump();
-
-        return;
-        for (auto& [name, schedule] : timetable.classes) {
+    }
+    void export_timetable(const Scheduler::Timetable& timetable) {
+        for (const auto& [name, schedule] : timetable.classes) {
             TimetableEntry entry;
             entry.name = name;
             entry.timetable = std::make_shared<slint::VectorModel<std::shared_ptr<slint::Model<slint::SharedString>>>>();
@@ -62,24 +91,26 @@ public:
             Scheduler::Constraints::Subject subject;
             subject.name = subjects->row_data(i)->name;
             subject.difficulty = std::stoi(std::string(subjects->row_data(i)->difficulty));
-            constraints.subjects.emplace_back(subject);
+            constraints.subjects.emplace_back(std::move(subject));
         }
         auto teachers = app_data.get_teachers();
         for (int i = 0; i < teachers->row_count(); i++) {
             Scheduler::Constraints::Teacher teacher;
             teacher.name = teachers->row_data(i)->name;
-            // Ignored for now
+            // Ignored unavailability for now
+            constraints.teachers.emplace_back(std::move(teacher));
         }
 
-        auto classes = app_data.get_classes();
+        const auto& classes = app_data.get_classes();
         for (int i = 0; i < classes->row_count(); i++) {
             Scheduler::Constraints::Class school_class;
             school_class.name = classes->row_data(i)->name;
+            school_class.days = slint_string_to_int(classes->row_data(i)->days);
+            school_class.max_periods = slint_string_to_int(classes->row_data(i)->max_periods);
+            school_class.max_daily_difficulty = slint_string_to_int(classes->row_data(i)->max_difficulty);
+            constraints.classes.emplace_back(std::move(school_class));
         }
-        /*const auto& classes = app_data.get_classes();
-        for (int i = 0; i < classes->size(); i++) {}
-            
-        }*/
+        std::cout << constraints.to_json().dump(4) << std::endl;
         return constraints;
     }
 };

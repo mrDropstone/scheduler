@@ -101,6 +101,8 @@ export component Timetable inherits VerticalBox {
                 }
                 ActionButton {
                     text: "генерировать";
+                    width: (parent.width - 40px);
+                    x: (parent.width - self.width) / 2;
 
                     clicked => {
                         AppActions.trigger(AppAction.Generate);

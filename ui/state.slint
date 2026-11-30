@@ -4,6 +4,12 @@ import { AppActions, AppAction } from "globals.slint";
 
 export global AppData {
     in-out property <[Subject]> subjects;
+    in-out property <[string]> subject-combo-box;
+
+    changed subjects => {
+        AppActions.trigger(AppAction.UpdatedSubjects);
+    }
+
     in-out property <[Teacher]> teachers;
     in-out property <[Class]> classes;
     in-out property <Timetable> timetable;

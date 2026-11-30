@@ -150,12 +150,12 @@ component TeacherConfig inherits CardWithName {
                     }
                 }
             }
-            Text {
+            if false : Text {
                 text: "Unavailability:";
                 color: Theme.current.text;
                 font-size: Style.current.text;
             }
-            Card {
+            if false : Card {
                 width: 90%;
                 height: 200px;
                 for day[day] in AppData.teachers[root.teacher-index].unavailability : HorizontalLayout {
@@ -167,6 +167,7 @@ component TeacherConfig inherits CardWithName {
         }
     }
 }
+
 
 component ClassesConfig inherits CardWithName {
     name: "Classes";
@@ -190,22 +191,26 @@ component ClassesConfig inherits CardWithName {
                 alignment: start;
 
                 NamedEdit {
+                    input <=> class.name;
                     name: "name";
                     preferred-input-width: 200px;
                 }
                 VerticalBorder {}
                 NamedEdit {
+                    input <=> class.days;
                     name: "days";
                     input-type: InputType.number;
                 }
                 VerticalBorder {}
                 NamedEdit {
-                    name: "lessons";
+                    input <=> class.max-periods;
+                    name: "periods";
                     input-type: InputType.number;
                 }
                 VerticalBorder {}
                 NamedEdit {
                     name: "max difficulty";
+                    input <=> class.max-difficulty;
                     input-type: InputType.number;
                 }
                 Cross {
@@ -217,12 +222,9 @@ component ClassesConfig inherits CardWithName {
             for info[index] in class.info : HorizontalLayout {
                 combo-box := ComboBox {
                     width: 100px;
-                    model: [];
+                    model: AppData.subject-combo-box;
                     current-index: 0;
-                }
-                in-out property <[Teacher]> teachers-watcher: AppData.teachers;
 
-                changed teachers-watcher => {
                 }
             }
         }
