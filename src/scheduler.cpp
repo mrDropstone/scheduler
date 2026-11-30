@@ -25,6 +25,7 @@ std::string multiply_string(const std::string& string, int times) {
 
 
 Constraints::Class::Class(const std::string& name) : name(name) {}
+Constraints::Class::Class() {}
 
 json Constraints::to_json() const {
     json result;

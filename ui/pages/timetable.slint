@@ -1,8 +1,9 @@
 import { VerticalBox, ListView, Button } from "std-widgets.slint";
-import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, Title, SwitchButton } from "../components/index.slint";
+import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, Title, SwitchButton, ActionButton } from "../components/index.slint";
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
 import { AppData } from "../state.slint";
+import { AppAction, AppActions } from "../globals.slint";
 
 export component Timetable inherits VerticalBox {
     VerticalBox {
@@ -96,6 +97,13 @@ export component Timetable inherits VerticalBox {
                                 }
                             }
                         }
+                    }
+                }
+                ActionButton {
+                    text: "генерировать";
+
+                    clicked => {
+                        AppActions.trigger(AppAction.Generate);
                     }
                 }
             }

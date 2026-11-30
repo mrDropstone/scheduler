@@ -35,6 +35,7 @@ struct Constraints {
         int max_periods;
         int days;
 
+        Class();
         Class(const std::string& name);
     };
 

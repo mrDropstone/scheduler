@@ -24,12 +24,14 @@ public:
         app_data.set_teachers(teachers_model);
         app_data.set_classes(classes_model);
         app_data.set_timetable(timetable_model);
+
+        app_actions.on_trigger([this](AppAction action) {
+            generate();
+        });
+
         ui->run();
     }
     void generate() {
-        std::ifstream source("bench/5.json");
-        assert(source.is_open());
-        json data = json::parse(source);
         auto constraints = extract_constraints();
         std::cout << constraints.to_json().dump(4);
         auto timetable = Scheduler::build_timetable(constraints);
@@ -60,8 +62,19 @@ public:
             Scheduler::Constraints::Subject subject;
             subject.name = subjects->row_data(i)->name;
             subject.difficulty = std::stoi(std::string(subjects->row_data(i)->difficulty));
-
             constraints.subjects.emplace_back(subject);
+        }
+        auto teachers = app_data.get_teachers();
+        for (int i = 0; i < teachers->row_count(); i++) {
+            Scheduler::Constraints::Teacher teacher;
+            teacher.name = teachers->row_data(i)->name;
+            // Ignored for now
+        }
+
+        auto classes = app_data.get_classes();
+        for (int i = 0; i < classes->row_count(); i++) {
+            Scheduler::Constraints::Class school_class;
+            school_class.name = classes->row_data(i)->name;
         }
         /*const auto& classes = app_data.get_classes();
         for (int i = 0; i < classes->size(); i++) {}
