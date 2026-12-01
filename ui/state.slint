@@ -4,13 +4,25 @@ import { AppActions, AppAction } from "globals.slint";
 
 export global AppData {
     in-out property <[Subject]> subjects;
+    in-out property <[Teacher]> teachers;
     in-out property <[string]> subject-combo-box;
+    in-out property <[string]> teacher-combo-box;
+    property <int> subjects-length: subjects.length;
+    property <int> teachers-length: teachers.length;
 
+    changed teachers => {
+        AppActions.trigger(AppAction.UpdatedTeachers);
+    }
+    changed teachers-length => {
+        AppActions.trigger(AppAction.UpdatedTeachers);
+    }
     changed subjects => {
         AppActions.trigger(AppAction.UpdatedSubjects);
     }
+    changed subjects-length => {
+        AppActions.trigger(AppAction.UpdatedSubjects);
+    }
 
-    in-out property <[Teacher]> teachers;
     in-out property <[Class]> classes;
     in-out property <Timetable> timetable;
 }

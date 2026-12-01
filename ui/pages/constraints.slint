@@ -3,7 +3,7 @@ import { AppActions, AppAction } from "../globals.slint";
 import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
 import {
     HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName,
-    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted
+    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted, Note
 } from "../components/index.slint";
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
@@ -12,8 +12,8 @@ import { AppAction, AppActions } from "../globals.slint";
 
 
 component SubjectConfig inherits CardWithName {
-    name: "Subjects";
-    description: "subject names and difficulties";
+    name: "Предметы";
+    description: "имена предметов, сложности СанПиН";
 
     HorizontalBorder {
         x: 0px;
@@ -35,6 +35,9 @@ component SubjectConfig inherits CardWithName {
                     CustomEdit {
                         input <=> subject.name;
                         width: 300px;
+                        changed input => {
+                            AppActions.trigger(AppAction.UpdatedSubjects);
+                        }
                     }
                     CustomEdit {
                         input <=> subject.difficulty;
@@ -42,6 +45,7 @@ component SubjectConfig inherits CardWithName {
                         width: 100px;
                     }
                     Cross {
+                        width: 20px;
                         clicked => {
                             AppData.subjects.remove(index);
                         }
@@ -104,6 +108,7 @@ component TeacherConfig inherits CardWithName {
                             y: -5px;
                             clicked => {
                                 AppData.teachers.remove(index);
+                                root.teacher_index = 0;
                             }
                         }
                     }
@@ -126,15 +131,19 @@ component TeacherConfig inherits CardWithName {
                 }
             }
         }
-        if teacher_index != -1 : VerticalLayout {
+        if root.teacher-index >= 0 && AppData.teachers.length != 0 : VerticalLayout {
             HorizontalLayout {
                 alignment: start;
 
                 Text {
                     y: 5px;
-                    text: "Name:";
+                    text: "Имя:";
                     color: Theme.current.text;
                     font-size: Style.current.text;
+
+                    changed text => {
+                        AppActions.trigger(AppAction.UpdatedTeachers);
+                    }
                 }
                 CustomEdit {
                     property <int> john-watching-index: root.teacher_index;
@@ -151,7 +160,7 @@ component TeacherConfig inherits CardWithName {
                 }
             }
             if false : Text {
-                text: "Unavailability:";
+                text: "Занятость:";
                 color: Theme.current.text;
                 font-size: Style.current.text;
             }
@@ -170,8 +179,8 @@ component TeacherConfig inherits CardWithName {
 
 
 component ClassesConfig inherits CardWithName {
-    name: "Classes";
-    description: "class names, course, daily limits";
+    name: "Классы";
+    description: "имена, курс, учителя";
 
     HorizontalBorder {
         x: 0px;
@@ -180,7 +189,7 @@ component ClassesConfig inherits CardWithName {
     VerticalLayout {
         spacing: 10px;
 
-        for class[index] in AppData.classes : Card {
+        for class[class-index] in AppData.classes : Card {
             clip: true;
             background: Theme.current.surface-2;
             border-color: Theme.current.border;
@@ -192,39 +201,78 @@ component ClassesConfig inherits CardWithName {
 
                 NamedEdit {
                     input <=> class.name;
-                    name: "name";
+                    name: "имя";
                     preferred-input-width: 200px;
                 }
                 VerticalBorder {}
                 NamedEdit {
                     input <=> class.days;
-                    name: "days";
+                    name: "дней";
                     input-type: InputType.number;
                 }
                 VerticalBorder {}
                 NamedEdit {
                     input <=> class.max-periods;
-                    name: "periods";
+                    name: "уроков";
                     input-type: InputType.number;
                 }
                 VerticalBorder {}
                 NamedEdit {
-                    name: "max difficulty";
+                    name: "сложность";
                     input <=> class.max-difficulty;
                     input-type: InputType.number;
                 }
                 Cross {
                     clicked => {
-                        AppData.classes.remove(index);
+                        AppData.classes.remove(class-index);
                     }
                 }
             }
-            for info[index] in class.info : HorizontalLayout {
+            for info[info-index] in class.info : HorizontalLayout {
+                spacing: Style.current.spacing-sm;
                 combo-box := ComboBox {
                     width: 100px;
                     model: AppData.subject-combo-box;
                     current-index: 0;
+                }
+                Note {
+                    text: "учителя:";
+                }
+                FlexboxLayout {
+                    spacing: Style.current.spacing-sm;
 
+                    for teacher[index] in AppData.classes[class-index].info[info-index].teachers : Card {
+                        preferred-width: 150px;
+                        height: 40px;
+
+                        HorizontalLayout {
+                            ComboBox {
+                                model: AppData.teacher-combo-box;
+                            }
+                            Cross {
+                                clicked => {
+                                    AppData.classes[class-index].info[info-index].teachers.remove(info-index);
+                                }
+                            }
+                        }
+                    }
+                    ActionButton {
+                        preferred-width: 180px;
+                        background: Theme.current.surface;
+                        border-color: Theme.current.border;
+                        text: "+ добавить учителя";
+
+                        clicked => {
+                            AppData.classes[class-index].info[info-index].teachers.push("");
+                        }
+                    }
+                }
+            }
+            ActionButton {
+                width: 200px;
+                text: "+ Добавить предмет";
+                clicked => {
+                    AppData.classes[class-index].info.push({});
                 }
             }
         }
@@ -234,8 +282,8 @@ component ClassesConfig inherits CardWithName {
         width: 200px;
         text: "+ Добавить класс";
         clicked => {
-            AppData.classes.push({name: "Gregory", info: [
-                {subject:"Guobian", lessons: 42}
+            AppData.classes.push({name: "9Б", info: [
+                {subject:"math", lessons: 42}
             ]});
         }
     }
@@ -247,7 +295,7 @@ export component Constraints inherits VerticalBox {
     padding-right: 0px;
 
     Title {
-        title-text: "Constraints";
+        title-text: "Ограничения";
     }
     Flickable {
         height: 100%;

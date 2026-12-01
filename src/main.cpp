@@ -26,6 +26,7 @@ private:
     std::shared_ptr<slint::VectorModel<Subject>> subjects_model = std::make_shared<slint::VectorModel<Subject>>();
     std::shared_ptr<slint::VectorModel<slint::SharedString>> subjects_combo_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
     std::shared_ptr<slint::VectorModel<Teacher>> teachers_model = std::make_shared<slint::VectorModel<Teacher>>();
+    std::shared_ptr<slint::VectorModel<slint::SharedString>> teachers_combo_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
     std::shared_ptr<slint::VectorModel<Class>> classes_model = std::make_shared<slint::VectorModel<Class>>();
     Timetable timetable_model; 
 
@@ -34,7 +35,9 @@ public:
         timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
         timetable_model.teachers = std::make_shared<slint::VectorModel<TimetableEntry>>();
         app_data.set_subjects(subjects_model);
+        app_data.set_subject_combo_box(subjects_combo_model);
         app_data.set_teachers(teachers_model);
+        app_data.set_teacher_combo_box(teachers_combo_model);
         app_data.set_classes(classes_model);
         app_data.set_timetable(timetable_model);
 
@@ -45,6 +48,9 @@ public:
                     break;
                 case AppAction::UpdatedSubjects:
                     update_subjects_combo();
+                    break;
+                case AppAction::UpdatedTeachers:
+                    update_teachers_combo();
                     break;
                 default:
                     std::cout << "Unexpected callback message.\n" << std::endl;
@@ -59,7 +65,12 @@ public:
         for (int i = 0; i < app_data.get_subjects()->row_count(); i++) {
             subjects_combo_model->push_row(subjects_model->row_data(i)->name);
         }
-        std::cout << "updated subject_combo" << std::endl;
+    }
+    void update_teachers_combo() {
+        teachers_combo_model->clear();
+        for (int i = 0; i < app_data.get_teachers()->row_count(); i++) {
+            teachers_combo_model->push_row(teachers_model->row_data(i)->name);
+        }
     }
     void generate() {
         auto constraints = extract_constraints();

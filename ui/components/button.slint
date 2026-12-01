@@ -75,7 +75,7 @@ export component ActionButton inherits Rectangle {
     border-radius: Style.current.action-radius;
     border-color: Theme.current.border;
     border-width: Style.current.border;
-    height: 40px;
+    height: 30px;
     background: touch.has-hover ? Theme.current.border : Theme.current.surface;
 
     in property <string> text;
@@ -96,7 +96,7 @@ export component ActionButton inherits Rectangle {
     Text {
         text: root.text;
         color: Theme.current.text;
-        font-size: Style.current.text;
+        font-size: Style.current.action-text;
     }
 }
 
