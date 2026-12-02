@@ -56,7 +56,8 @@ struct Timetable {
     using Teacher = std::string;
     using Class = std::string;
 
-    std::map<Class, std::vector<std::vector<std::string>>> classes;
+    std::map<Class, std::vector<std::vector<Subject>>> classes;
+    std::map<Teacher, std::vector<std::vector<std::pair<Subject, Class>>>> teachers;
 
     CSV to_csv() const;
 };
