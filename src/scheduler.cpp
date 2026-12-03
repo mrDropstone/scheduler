@@ -384,8 +384,11 @@ Timetable build_timetable(const Constraints& constraints) {
         timetable.classes.emplace(school_class.name, std::vector<std::vector<std::string>>(days, std::vector<std::string>(max_periods, "")));
         int lesson_index = 0;
         for (auto& [subject_id, weekly_lessons] : school_class.course) {
-            const std::vector<Constraints::TeacherId>& teachers = school_class.teachers.at(subject_id);
-            std::vector<std::string*> teacher_name_ptrs;
+            const std::vector<int>& teacher_ids = school_class.teachers.at(subject_id);
+            std::vector<const std::string*> teacher_name_ptrs;
+            for (int id : teacher_ids) {
+                teacher_name_ptrs.emplace_back(&constraints.teachers.at(id).name);
+            }
 
             for (int i = 0; i < weekly_lessons; i++) {
                 for (int day_index = 0; day_index < days; day_index++) {

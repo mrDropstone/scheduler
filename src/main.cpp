@@ -73,10 +73,11 @@ public:
         }
     }
     void generate() {
-        auto constraints = extract_constraints();
+        auto constraints = import_constraints();
         auto timetable = Scheduler::build_timetable(constraints);
         std::ofstream output("result.csv");
         output << timetable.to_csv().dump();
+        export_timetable(timetable);
     }
     void export_timetable(const Scheduler::Timetable& timetable) {
         for (const auto& [name, schedule] : timetable.classes) {
@@ -101,16 +102,21 @@ public:
 
             for (const auto& day : schedule) {
                 auto day_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
-                for (const auto& [subject_name, class_name] : day) {
-                    day_model->push_row(slint::SharedString(subject_name + " - " + class_name));
+                for (const auto& [subject_name, teacher_name] : day) {
+                    day_model->push_row(slint::SharedString(subject_name + " - " + teacher_name));
                 }
                 entry.timetable->push_row(day_model);
             }
-            timetable_model.classes->push_row(std::move(entry));
+            timetable_model.teachers->push_row(std::move(entry));
         }
     }
-    Scheduler::Constraints extract_constraints() {
+    Scheduler::Constraints import_constraints() {
         Scheduler::Constraints constraints;
+        std::ifstream source("bench/5.json");
+        assert(source.is_open());
+        json data = json::parse(source);
+        constraints = Scheduler::extract_constraints(data);
+        return constraints;
 
         auto subjects = app_data.get_subjects();
         for (int i = 0; i < subjects->row_count(); i++) {
@@ -123,6 +129,7 @@ public:
         for (int i = 0; i < teachers->row_count(); i++) {
             Scheduler::Constraints::Teacher teacher;
             teacher.name = teachers->row_data(i)->name;
+
             // Ignored unavailability for now
             constraints.teachers.emplace_back(std::move(teacher));
         }
@@ -138,6 +145,9 @@ public:
         }
         std::cout << constraints.to_json().dump(4) << std::endl;
         return constraints;
+    }
+    void export_constraints() {
+        
     }
 };
 

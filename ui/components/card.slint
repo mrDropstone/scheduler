@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
 import { VerticalBox } from "std-widgets.slint";
+import { Note } from "text.slint";
 
 export component Card inherits Rectangle {
     background: Theme.current.surface;
@@ -37,6 +38,32 @@ export component CardWithName inherits Card {
             text: description;
             font-size: Style.current.muted;
             color: Theme.current.muted;
+        }
+    }
+}
+
+export component ClickableCard inherits Rectangle {
+    background: Theme.current.surface;
+
+    border-radius: Style.current.card-radius;
+    border-width: Style.current.border;
+    border-color: Theme.current.border;
+    in-out property <length> top-padding : Style.current.card-padding-top;
+    in-out property <string> text;
+
+    callback clicked();
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+
+        Note {
+            x: parent.width / 3;
+            text: root.text;
         }
     }
 }

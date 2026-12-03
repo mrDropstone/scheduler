@@ -1,9 +1,50 @@
 import { VerticalBox, ListView, Button } from "std-widgets.slint";
-import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, Title, SwitchButton, ActionButton } from "../components/index.slint";
+import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, ClickableCard, Title, SwitchButton, ActionButton } from "../components/index.slint";
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
 import { AppData } from "../state.slint";
 import { AppAction, AppActions } from "../globals.slint";
+import { TimetableEntry } from "../types.slint";
+
+
+component TimetableRepresent inherits VerticalLayout {
+    spacing: Style.current.spacing-sm;
+
+    in-out property <[TimetableEntry]> entry;
+    property <int> subentry-index;
+    FlexboxLayout {
+        spacing: 8px;
+        cross-axis-line-alignment: start;
+
+        for subentry[index] in entry : ClickableCard {
+            preferred-width: 50px;
+            height: 30px;
+            background: subentry-index == index ? Theme.current.surface-2 : Theme.current.surface-3;
+            text: subentry.name;
+
+            clicked => {
+                subentry-index = index;
+            }
+        }
+    }
+    if subentry-index < AppData.timetable.classes.length && subentry-index != -1 : HorizontalLayout {
+        spacing: Style.current.table-spacing;
+        width: Style.current.table-width;
+
+        for day in entry[subentry-index].timetable : VerticalLayout {
+            spacing: Style.current.table-spacing;
+
+            for period in day : Card {
+                Text {
+                    text: period;
+                    color: Theme.current.text;
+                    font-size: Style.current.muted;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}
 
 export component Timetable inherits VerticalBox {
     VerticalBox {
@@ -60,43 +101,11 @@ export component Timetable inherits VerticalBox {
                         x: 0px;
                         width: parent.width;
                     }
-                    if part == 0 : FlexboxLayout {
-                        spacing: 8px;
-                        cross-axis-line-alignment: start;
-
-                        for class[index] in AppData.timetable.classes : Card {
-                            background: class-index == index ? Theme.current.surface-2 : Theme.current.surface-3;
-
-                            Text {
-                                text: class.name;
-                                color: Theme.current.text;
-                                font-size: Style.current.muted;
-
-                                TouchArea {
-                                    y: 0px;
-                                    clicked => {
-                                        class-index = index;
-                                    }
-                                }
-                            }
-                        }
+                    if part == 0 : TimetableRepresent {
+                        entry <=> AppData.timetable.classes;
                     }
-                    if class-index < AppData.timetable.classes.length && class-index != -1 : HorizontalLayout {
-                        spacing: Style.current.table-spacing;
-                        width: Style.current.table-width;
-
-                        for day in AppData.timetable.classes[class-index].timetable : VerticalLayout {
-                            spacing: Style.current.table-spacing;
-
-                            for period in day : Card {
-                                Text {
-                                    text: period;
-                                    color: Theme.current.text;
-                                    font-size: Style.current.muted;
-                                    overflow: elide;
-                                }
-                            }
-                        }
+                    if part == 1 : TimetableRepresent {
+                        entry <=> AppData.timetable.teachers;
                     }
                 }
                 ActionButton {
