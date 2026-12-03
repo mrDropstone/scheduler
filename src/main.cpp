@@ -93,6 +93,21 @@ public:
             }
             timetable_model.classes->push_row(std::move(entry));
         }
+
+        for (const auto& [name, schedule] : timetable.teachers) {
+            TimetableEntry entry;
+            entry.name = name;
+            entry.timetable = std::make_shared<slint::VectorModel<std::shared_ptr<slint::Model<slint::SharedString>>>>();
+
+            for (const auto& day : schedule) {
+                auto day_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
+                for (const auto& [subject_name, class_name] : day) {
+                    day_model->push_row(slint::SharedString(subject_name + " - " + class_name));
+                }
+                entry.timetable->push_row(day_model);
+            }
+            timetable_model.classes->push_row(std::move(entry));
+        }
     }
     Scheduler::Constraints extract_constraints() {
         Scheduler::Constraints constraints;

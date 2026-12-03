@@ -5,7 +5,9 @@
 #include <iostream>
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
+#include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 #include "ortools/sat/cp_model.h"
 #include "ortools/sat/cp_model_solver.h"
@@ -368,6 +370,13 @@ Timetable build_timetable(const Constraints& constraints) {
     std::cout << sat::SolutionIntegerValue(response, soft_constraints_sum);
 
     Timetable timetable;
+    for (int i = 0; i < constraints.teachers.size(); i++) {
+        const auto& teacher = constraints.teachers.at(i);
+        timetable.teachers.emplace(teacher.name, std::vector<std::vector<std::pair<std::string, std::string>>>(max_days,
+            std::vector<std::pair<std::string, std::string>>(max_periods, std::pair<std::string, std::string>())
+        ));
+    }
+
     int class_id = 0;
     for (auto& school_class : constraints.classes) {
         int max_periods = school_class.max_periods;
@@ -375,14 +384,19 @@ Timetable build_timetable(const Constraints& constraints) {
         timetable.classes.emplace(school_class.name, std::vector<std::vector<std::string>>(days, std::vector<std::string>(max_periods, "")));
         int lesson_index = 0;
         for (auto& [subject_id, weekly_lessons] : school_class.course) {
-            for (int i = 0; i < weekly_lessons; i++) {
+            const std::vector<Constraints::TeacherId>& teachers = school_class.teachers.at(subject_id);
+            std::vector<std::string*> teacher_name_ptrs;
 
+            for (int i = 0; i < weekly_lessons; i++) {
                 for (int day_index = 0; day_index < days; day_index++) {
                     bool found_timeslot = false;
-
                     for (int period_index = 0; period_index < max_periods; period_index++) {
                         if (sat::SolutionBooleanValue(response, lessons.at(class_id).at(lesson_index).timeslot.at(day_index).at(period_index))) {
                             timetable.classes.at(school_class.name).at(day_index).at(period_index) = constraints.subjects.at(subject_id).name;
+                            for (auto teacher_ptr : teacher_name_ptrs) {
+                                timetable.teachers.at(*teacher_ptr).at(day_index).at(period_index) =
+                                    std::pair<std::string, std::string>(constraints.subjects.at(subject_id).name, school_class.name);
+                            }
                             found_timeslot = true;
                             break;
                         }
@@ -396,6 +410,7 @@ Timetable build_timetable(const Constraints& constraints) {
         }
         class_id++;
     }
+
     return timetable;
 }
 }
