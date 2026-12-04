@@ -80,6 +80,7 @@ public:
         export_timetable(timetable);
     }
     void export_timetable(const Scheduler::Timetable& timetable) {
+        timetable_model.classes.reset();
         for (const auto& [name, schedule] : timetable.classes) {
             TimetableEntry entry;
             entry.name = name;
@@ -95,6 +96,7 @@ public:
             timetable_model.classes->push_row(std::move(entry));
         }
 
+        timetable_model.teachers.reset();
         for (const auto& [name, schedule] : timetable.teachers) {
             TimetableEntry entry;
             entry.name = name;
@@ -146,8 +148,32 @@ public:
         std::cout << constraints.to_json().dump(4) << std::endl;
         return constraints;
     }
-    void export_constraints() {
+    void export_constraints(const Scheduler::Constraints& constraints) {
+        classes_model->clear();
+        teachers_model->clear();
+        subjects_model->clear();
         
+        for (auto& subject : constraints.subjects) {
+            Subject slint_subject;
+            slint_subject.name = subject.name;
+            slint_subject.difficulty = std::to_string(subject.difficulty);
+            subjects_model->push_back(std::move(slint_subject));
+        }
+
+        for (auto& teacher : constraints.teachers) {
+            Teacher slint_teacher;
+            slint_teacher.name = teacher.name;
+            // slint_teacher.unavailability = teacher.unavailability; Ignored for now
+            teachers_model->push_back(std::move(slint_teacher));
+        }
+
+        for (auto& school_class : constraints.classes) {
+            Class slint_class;
+            slint_class.name = school_class.name;
+            slint_class.days = std::to_string(school_class.days);
+            slint_class.max_periods = std::to_string(school_class.max_periods);
+            slint_class.max_difficulty = std::to_string(school_class.max_daily_difficulty);
+        }
     }
 };
 
