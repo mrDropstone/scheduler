@@ -43,7 +43,6 @@ struct Constraints {
     std::vector<Teacher> teachers;
     std::vector<Class> classes;
 
-
     json to_json() const;
     int get_subject_id(const std::string& name) const;
 };
@@ -52,12 +51,21 @@ struct Constraints {
 Constraints extract_constraints(const json& data);
 
 struct Timetable {
-    using Subject = std::string;
-    using Teacher = std::string;
-    using Class = std::string;
+    using SubjectId = int;
+    using ClassId = int;
 
-    std::map<Class, std::vector<std::vector<Subject>>> classes;
-    std::map<Teacher, std::vector<std::vector<std::pair<Subject, Class>>>> teachers;
+    struct Class {
+        std::string name;
+        std::vector<std::vector<int>> timetable;
+    };
+    struct Teacher {
+        std::string name;
+        std::vector<std::vector<std::pair<SubjectId, ClassId>>> timetable;
+    };
+
+    std::vector<std::string> subjects;
+    std::vector<Class> classes;
+    std::vector<Teacher> teachers;
 
     CSV to_csv() const;
 };

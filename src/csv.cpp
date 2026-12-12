@@ -5,7 +5,6 @@
 #include <cassert>
 
 
-namespace Scheduler {
 CSV::CSV() {}
 CSV::CSV(int size_x, int size_y) : _size_x(size_x), _size_y(size_y), _data(size_x * size_y) {}
 
@@ -94,5 +93,4 @@ CSV parse_csv(const std::string& path) {
         y++;
     }
     return csv;
-}
 }

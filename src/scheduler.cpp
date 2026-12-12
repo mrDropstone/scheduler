@@ -166,17 +166,24 @@ Constraints extract_constraints(const json& data) {
 
 
 CSV Timetable::to_csv() const {
+    const std::vector<std::string> kDays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+
     CSV csv;
-    csv.resize( 6 + 1, 10 * classes.size());
-    int y = 0;
-    for (auto& school_class : classes) {
-        csv.at(0, y) = "Class " + school_class.first;
-        for (int i = 0; i < school_class.second.size(); i++) {
-            for (int j = 0; j < school_class.second.back().size(); j++) {
-                csv.at(i + 1, y + j) = school_class.second.at(i).at(j);
+    csv.resize(4, 0);
+    for (const auto& school_class : classes) {
+        for (int day_id = 0; day_id < school_class.timetable.size(); day_id++) {
+            for (int lesson_id = 0; lesson_id < school_class.timetable.at(day_id).size(); lesson_id++) {
+                int subject_id = school_class.timetable.at(day_id).at(lesson_id);
+                if (subject_id == -1) {
+                    continue;
+                }
+                csv.add_row();
+                csv.at(0, csv.size_y() - 1) = school_class.name;
+                csv.at(1, csv.size_y() - 1) = kDays.at(day_id);
+                csv.at(2, csv.size_y() - 1) = std::to_string(lesson_id);
+                csv.at(3, csv.size_y() - 1) = subjects.at(subject_id);
             }
         }
-        y += 10;
     }
     return csv;
 }
@@ -370,35 +377,32 @@ Timetable build_timetable(const Constraints& constraints) {
     std::cout << sat::SolutionIntegerValue(response, soft_constraints_sum);
 
     Timetable timetable;
-    for (int i = 0; i < constraints.teachers.size(); i++) {
-        const auto& teacher = constraints.teachers.at(i);
-        timetable.teachers.emplace(teacher.name, std::vector<std::vector<std::pair<std::string, std::string>>>(max_days,
-            std::vector<std::pair<std::string, std::string>>(max_periods, std::pair<std::string, std::string>())
+    for (auto& subject : constraints.subjects) {
+        timetable.subjects.emplace_back(subject.name);
+    }
+    for (auto& teacher : constraints.subjects) {
+        timetable.teachers.emplace_back(teacher.name, std::vector<std::vector<std::pair<int, int>>>(max_days,
+            std::vector<std::pair<int, int>>(max_periods)
         ));
     }
 
-    int class_id = 0;
-    for (auto& school_class : constraints.classes) {
+    for (int class_id = 0; class_id < constraints.classes.size(); class_id++) {
+        const Constraints::Class& school_class = constraints.classes.at(class_id);
         int max_periods = school_class.max_periods;
         int days = school_class.days;
-        timetable.classes.emplace(school_class.name, std::vector<std::vector<std::string>>(days, std::vector<std::string>(max_periods, "")));
+        timetable.classes.emplace_back(school_class.name, std::vector<std::vector<int>>(days, std::vector<int>(max_periods, -1)));
         int lesson_index = 0;
         for (auto& [subject_id, weekly_lessons] : school_class.course) {
-            const std::vector<int>& teacher_ids = school_class.teachers.at(subject_id);
-            std::vector<const std::string*> teacher_name_ptrs;
-            for (int id : teacher_ids) {
-                teacher_name_ptrs.emplace_back(&constraints.teachers.at(id).name);
-            }
-
             for (int i = 0; i < weekly_lessons; i++) {
                 for (int day_index = 0; day_index < days; day_index++) {
                     bool found_timeslot = false;
                     for (int period_index = 0; period_index < max_periods; period_index++) {
                         if (sat::SolutionBooleanValue(response, lessons.at(class_id).at(lesson_index).timeslot.at(day_index).at(period_index))) {
-                            timetable.classes.at(school_class.name).at(day_index).at(period_index) = constraints.subjects.at(subject_id).name;
-                            for (auto teacher_ptr : teacher_name_ptrs) {
-                                timetable.teachers.at(*teacher_ptr).at(day_index).at(period_index) =
-                                    std::pair<std::string, std::string>(constraints.subjects.at(subject_id).name, school_class.name);
+                            timetable.classes.at(class_id).timetable.at(day_index).at(period_index) = subject_id;
+
+                            for (const auto& teacher_id : school_class.teachers.at(subject_id)) {
+                                timetable.teachers.at(teacher_id).timetable.at(day_index).at(period_index) =
+                                    std::pair<int, int>(subject_id, class_id);
                             }
                             found_timeslot = true;
                             break;
@@ -411,9 +415,7 @@ Timetable build_timetable(const Constraints& constraints) {
                 lesson_index++;
             }
         }
-        class_id++;
     }
-
     return timetable;
 }
 }
