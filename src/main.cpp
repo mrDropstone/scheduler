@@ -1,6 +1,7 @@
 #include "csv.hpp"
 #include "scheduler.hpp"
 #include <fstream>
+#include <memory>
 #include <string>
 #include "main.h"
 #include <iostream>
@@ -35,6 +36,7 @@ public:
     App() {
         timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
         timetable_model.teachers = std::make_shared<slint::VectorModel<TimetableEntry>>();
+
         app_data.set_subjects(subjects_model);
         app_data.set_subject_combo_box(subjects_combo_model);
         app_data.set_teachers(teachers_model);
@@ -89,7 +91,10 @@ public:
         load_timetable(timetable);
     }
     void load_timetable(const Scheduler::Timetable& timetable) {
-        timetable_model.classes.reset();
+        // TODO : fix this
+        //timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
+        timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
+        app_data.set_timetable(timetable_model);
         for (const auto& [name, schedule] : timetable.classes) {
             TimetableEntry entry;
             entry.name = name;
@@ -98,13 +103,20 @@ public:
             for (const auto& day : schedule) {
                 auto day_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
                 for (const auto& subject_id : day) {
-                    day_model->push_row(slint::SharedString(timetable.subjects.at(subject_id)));
+                    if (subject_id == -1) {
+                        day_model->push_row(slint::SharedString(""));
+                    } else {
+                        day_model->push_row(slint::SharedString(timetable.subjects.at(subject_id)));
+                    }
                 }
                 entry.timetable->push_row(day_model);
             }
+            assert(timetable_model.classes != nullptr);
             timetable_model.classes->push_row(std::move(entry));
         }
+        std::cout << "\n" << timetable_model.classes->row_count() << std::endl;
 
+        return;
         timetable_model.teachers.reset();
         for (const auto& [name, schedule] : timetable.teachers) {
             TimetableEntry entry;
@@ -178,16 +190,23 @@ public:
 
         for (auto& school_class : constraints.classes) {
             Class slint_class;
+            using InfoType = slint::VectorModel<std::tuple<
+                int,
+                slint::SharedString,
+                std::shared_ptr<slint::Model<slint::SharedString>>
+            >>;
+            auto info_model = std::make_shared<InfoType>();
+            slint_class.info = info_model;
             slint_class.name = school_class.name;
             slint_class.days = std::to_string(school_class.days);
             slint_class.max_periods = std::to_string(school_class.max_periods);
             slint_class.max_difficulty = std::to_string(school_class.max_daily_difficulty);
             for (const auto& [subject_id, teacher_ids] : school_class.teachers) {
-                std::shared_ptr<slint::Model<slint::SharedString>> data;
+                auto data = std::make_shared<slint::VectorModel<slint::SharedString>>();
                 for (int teacher_id : teacher_ids) {
-                    data->push_row(slint::SharedString(constraints.teachers.at(teacher_id).name));
+                    data->push_back(slint::SharedString(constraints.teachers.at(teacher_id).name));
                 }
-                slint_class.info->push_row(std::tuple<int, slint::SharedString, std::shared_ptr<slint::Model<slint::SharedString>>>(school_class.course.at(subject_id), slint::SharedString(constraints.subjects.at(subject_id).name), data));
+                info_model->push_row(std::tuple<int, slint::SharedString, std::shared_ptr<slint::VectorModel<slint::SharedString>>>(school_class.course.at(subject_id), slint::SharedString(constraints.subjects.at(subject_id).name), data));
             }
             classes_model->push_back(std::move(slint_class));
         }
