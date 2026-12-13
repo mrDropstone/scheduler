@@ -382,7 +382,7 @@ Timetable build_timetable(const Constraints& constraints) {
     }
     for (auto& teacher : constraints.subjects) {
         timetable.teachers.emplace_back(teacher.name, std::vector<std::vector<std::pair<int, int>>>(max_days,
-            std::vector<std::pair<int, int>>(max_periods)
+            std::vector<std::pair<int, int>>(max_periods, std::pair<int, int>(-1, -1))
         ));
     }
 
