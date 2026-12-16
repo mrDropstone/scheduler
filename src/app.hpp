@@ -1,4 +1,6 @@
 #include "csv.hpp"
+#include <algorithm>
+#include "portable-file-dialogs.h"
 #include "scheduler.hpp"
 #include <fstream>
 #include <memory>
@@ -57,24 +59,74 @@ public:
                 case AppAction::UpdatedTeachers:
                     update_teachers_combo();
                     break;
-                case AppAction::ExportTimetable:
-                    export_timetable(timetable, "output.csv");
+                case AppAction::ExportTimetable: {
+                    auto file = select_file();
+                    if (file) {
+                        export_timetable(timetable, file.value());
+                    }
                     break;
-                default:
-                    std::cout << "Unexpected callback message.\n" << std::endl;
+                }
+                case AppAction::ImportTimetable: {
+                    auto file = select_file();
+                    if (file) {
+                        import_timetable(file.value());
+                    }
+                    break;
+                }
+                case AppAction::CreateClass:
+                    create_class();
                     break;
             }
         });
 
-        import_timetable("result.csv");
-        std::ifstream source("bench/5.json");
+        import_constraints("bench/5.json");
+
+        ui->run();
+    }
+    void generate() {
+        auto constraints = get_constraints();
+        auto timetable = Scheduler::build_timetable(constraints);
+        load_timetable(timetable);
+        return;
+        std::ofstream output("result.csv");
+        output << timetable.to_csv().dump();
+        load_timetable(timetable);
+    }
+    void import_timetable(const std::string& name) {
+        load_timetable(Scheduler::Timetable(parse_csv(name)));
+    }
+    void export_timetable(const Scheduler::Timetable& timetable, const std::string& path) {
+        std::ofstream output(path);
+        assert(output.is_open());
+        output << timetable.to_csv().dump();
+    }
+    void import_constraints(const std::string& path) {
+        std::ifstream source(path);
         assert(source.is_open());
         json data = json::parse(source);
         Scheduler::Constraints constraints = Scheduler::extract_constraints(data);
         load_constraints(constraints);
-
-        ui->run();
     }
+
+    std::optional<std::string> select_file() {
+        auto selection = pfd::open_file(
+            "Выберите файл",
+            ".",
+            { ".csv" },
+            pfd::opt::none
+        ).result();
+
+        if (!selection.empty()) {
+            return selection[0];
+        }
+        return {};
+    }
+    void create_class() {
+        Class slint_class;
+        slint_class.preferences = std::make_shared<slint::VectorModel<LessonLayout>>();
+        classes_model->push_row(slint_class);
+    }
+
     void update_subjects_combo() {
         subjects_combo_model->clear();
         for (int i = 0; i < app_data.get_subjects()->row_count(); i++) {
@@ -87,15 +139,8 @@ public:
             teachers_combo_model->push_row(teachers_model->row_data(i)->name);
         }
     }
-    void generate() {
-        auto constraints = get_constraints();
-        auto timetable = Scheduler::build_timetable(constraints);
-        load_timetable(timetable);
-        return;
-        std::ofstream output("result.csv");
-        output << timetable.to_csv().dump();
-        load_timetable(timetable);
-    }
+
+
     void load_timetable(const Scheduler::Timetable& timetable) {
         this->timetable = timetable;
         // TODO : fix this
@@ -149,8 +194,8 @@ public:
         std::ifstream source("bench/5.json");
         assert(source.is_open());
         json data = json::parse(source);
-        constraints = Scheduler::extract_constraints(data);
-        return constraints;
+        //constraints = Scheduler::extract_constraints(data);
+        //return constraints;
 
         auto subjects = app_data.get_subjects();
         for (int i = 0; i < subjects->row_count(); i++) {
@@ -170,13 +215,27 @@ public:
 
         const auto& classes = app_data.get_classes();
         for (int i = 0; i < classes->row_count(); i++) {
+            const auto& slint_class = classes->row_data(i); 
             Scheduler::Constraints::Class school_class;
-            school_class.name = classes->row_data(i)->name;
-            school_class.days = slint_string_to_int(classes->row_data(i)->days);
-            school_class.max_periods = slint_string_to_int(classes->row_data(i)->max_periods);
-            school_class.max_daily_difficulty = slint_string_to_int(classes->row_data(i)->max_difficulty);
+            school_class.name = slint_class->name;
+            school_class.days = slint_string_to_int(slint_class->days);
+            school_class.max_periods = slint_string_to_int(slint_class->max_periods);
+            school_class.max_daily_difficulty = slint_string_to_int(slint_class->max_difficulty);
+                return constraints;
+            for (int j = 0; j < slint_class->preferences->row_count(); i++) {
+                const auto& preference = slint_class->preferences->row_data(i);
+                school_class.preferences.resize(preference->day);
+                school_class.preferences.at(preference->day).resize(preference->period);
+                auto it = std::find_if(constraints.subjects.begin(), constraints.subjects.end(), [preference](const Scheduler::Constraints::Subject& subject) {
+                    return std::string(preference->subject) == subject.name;
+                });
+                assert(it != constraints.subjects.end());
+                size_t subject_id = std::distance(constraints.subjects.begin(), it);
+                school_class.preferences.at(preference->day).at(preference->period).emplace_back(subject_id);
+            }
             constraints.classes.emplace_back(std::move(school_class));
         }
+
         std::cout << constraints.to_json().dump(4) << std::endl;
         return constraints;
     }
@@ -221,14 +280,5 @@ public:
             }
             classes_model->push_back(std::move(slint_class));
         }
-    }
-
-    void import_timetable(const std::string& name) {
-        load_timetable(Scheduler::Timetable(parse_csv(name)));
-    }
-    void export_timetable(const Scheduler::Timetable& timetable, const std::string& path) {
-        std::ofstream output(path);
-        assert(output.is_open());
-        output << timetable.to_csv().dump();
     }
 };

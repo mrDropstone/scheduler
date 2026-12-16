@@ -6,7 +6,6 @@
 #include "nlohmann/json_fwd.hpp"
 #include <string>
 #include <vector>
-#include <optional>
 #include "csv.hpp"
 
 using nlohmann::json;
@@ -29,8 +28,8 @@ struct Constraints {
         std::string name;
         std::map<SubjectId, std::vector<TeacherId>> teachers;
         std::map<SubjectId, int> course;
-        std::vector<std::vector<std::vector<SubjectId>>> undesired;
-        std::vector<std::vector<std::optional<SubjectId>>> preferred;
+        std::vector<std::vector<std::vector<SubjectId>>> undesirables;
+        std::vector<std::vector<std::vector<SubjectId>>> preferences;
         int max_daily_difficulty;
         int max_periods;
         int days;

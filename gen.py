@@ -7,7 +7,7 @@ SUBJECTS = ["math","english","science","history","geography",
 
 def gen(num_classes, num_subjects, periods, days, lessons_per_class,
         classes_per_teacher, unavail_prob, seed,
-        double_prob=0.5, preferred_prob=0.1, undesired_prob=0.3):
+        double_prob=0.5, preferences_prob=0.1, undesirables_prob=0.3):
     rng = random.Random(seed)
     subjects = SUBJECTS[:num_subjects]
 
@@ -70,29 +70,29 @@ def gen(num_classes, num_subjects, periods, days, lessons_per_class,
             n = rng.randint(1, min(2, len(eligible)))
             double_period = rng.sample(eligible, n)
 
-        # preferred[day][period] -> subject or null (slot-level wish)
+        # preferences[day][period] -> subject or null (slot-level wish)
         weights = [class_load[s] for s in subjects]
-        preferred = []
+        preferences = []
         for d in range(days):
             row = []
             for p in range(periods):
-                if rng.random() < preferred_prob:
+                if rng.random() < preferences_prob:
                     row.append(rng.choices(subjects, weights=weights, k=1)[0])
                 else:
                     row.append(None)
-            preferred.append(row)
+            preferences.append(row)
 
-        # undesired[day][period] -> list of subjects forbidden at that slot
-        undesired = []
+        # undesirables[day][period] -> list of subjects forbidden at that slot
+        undesirables = []
         for d in range(days):
             day_row = []
             for p in range(periods):
-                if rng.random() < undesired_prob:
+                if rng.random() < undesirables_prob:
                     k = rng.randint(1, min(2, len(subjects)))
                     day_row.append(rng.sample(subjects, k))
                 else:
                     day_row.append([])
-            undesired.append(day_row)
+            undesirables.append(day_row)
 
         classes[name] = {
             "max_periods": periods,
@@ -101,8 +101,8 @@ def gen(num_classes, num_subjects, periods, days, lessons_per_class,
             "teachers": class_teachers,
             "course": dict(class_load),
             "double_period": double_period,
-            "preferred": preferred,
-            "undesired": undesired,
+            "preferences": preferences,
+            "undesirables": undesirables,
         }
 
     return {
@@ -122,10 +122,10 @@ if __name__ == "__main__":
     ap.add_argument("--classes-per-teacher", type=int, default=5)
     ap.add_argument("--unavail-prob", type=float, default=0.3)
     ap.add_argument("--double-prob", type=float, default=0.5)
-    ap.add_argument("--preferred-prob", type=float, default=0.1,
-                    help="per-slot chance a preferred subject is set")
-    ap.add_argument("--undesired-prob", type=float, default=0.1,
-                    help="per-slot chance a subject is marked undesired")
+    ap.add_argument("--preferences-prob", type=float, default=0.1,
+                    help="per-slot chance a preferences subject is set")
+    ap.add_argument("--undesirables-prob", type=float, default=0.1,
+                    help="per-slot chance a subject is marked undesirables")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -136,7 +136,7 @@ if __name__ == "__main__":
 
     data = gen(a.classes, a.subjects, a.periods, a.days, a.lessons,
                a.classes_per_teacher, a.unavail_prob, a.seed,
-               a.double_prob, a.preferred_prob, a.undesired_prob)
+               a.double_prob, a.preferences_prob, a.undesirables_prob)
     out = a.out or f"bench/{a.classes}.json"
     with open(out, "w") as f:
         json.dump(data, f, indent=2)

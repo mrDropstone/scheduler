@@ -40,7 +40,7 @@ json Constraints::to_json() const {
     for (auto& school_class : classes) {
         auto& json_school_class_ref = json_classes_ref[school_class.name];
         json_school_class_ref["max_periods"] = school_class.max_periods;
-        json_school_class_ref["undesired"] = school_class.undesired;
+        json_school_class_ref["undesirables"] = school_class.undesirables;
         json_school_class_ref["days"] = school_class.days;
         std::map<std::string, std::vector<std::string>> subject_teachers;
         for (auto& [subject_id, teacher_ids] : school_class.teachers) {
@@ -93,11 +93,11 @@ Constraints extract_constraints(const json& data) {
         assert(config.contains("max_periods"));
         assert(config.contains("days"));
         assert(config.contains("max_daily_difficulty"));
-        assert(config.contains("undesired"));
-        assert(config.contains("preferred"));
+        assert(config.contains("undesirables"));
+        assert(config.contains("preferences"));
 
-        assert(config["undesired"].is_array());
-        assert(config["preferred"].is_array());
+        assert(config["undesirables"].is_array());
+        assert(config["preferences"].is_array());
         assert(config["teachers"].is_object());
 
         constraints.classes.emplace_back(Constraints::Class(class_name));
@@ -105,28 +105,28 @@ Constraints extract_constraints(const json& data) {
         constraints.classes.back().days = config["days"];
         constraints.classes.back().max_daily_difficulty = config["max_daily_difficulty"];
 
-        for (auto& day : config["undesired"]) {
-            constraints.classes.back().undesired.emplace_back(std::vector<std::vector<int>>());
+        for (auto& day : config["undesirables"]) {
+            constraints.classes.back().undesirables.emplace_back(std::vector<std::vector<int>>());
             for (auto& period : day) {
                 std::vector<Constraints::SubjectId> subjects;
                 for (auto& subject_name : period) {
                     Constraints::SubjectId subject_id = constraints.get_subject_id(subject_name);
                     subjects.emplace_back(subject_id);
                 }
-                constraints.classes.back().undesired.back().emplace_back(subjects);
+                constraints.classes.back().undesirables.back().emplace_back(subjects);
             }
         }
 
-        for (auto& day : config["preferred"]) {
-            constraints.classes.back().preferred.emplace_back(std::vector<std::optional<int>>());
+        for (auto& day : config["preferences"]) {
+            constraints.classes.back().preferences.emplace_back(std::vector<std::vector<int>>());
             assert(day.is_array());
             for (auto period : day) {
                 if (period.is_string()) {
                     auto subject_name = period.get<std::string>();
                     Constraints::SubjectId subject_id = constraints.get_subject_id(subject_name);
-                    constraints.classes.back().preferred.back().emplace_back(std::optional<int>(subject_id));
+                    constraints.classes.back().preferences.back().emplace_back(std::vector<int>(subject_id));
                 } else if (period.is_null()) {
-                    constraints.classes.back().preferred.back().emplace_back();
+                    constraints.classes.back().preferences.back().emplace_back();
                 } else {
                     assert("Fumble town!!");
                 }
@@ -311,15 +311,13 @@ Timetable build_timetable(const Constraints& constraints) {
                             teacher_booking.at(teacher_id).booking.at(day).at(period).emplace_back(var);
                         }
                         // Undesired
-                        auto& undesired = school_class.undesired.at(day).at(period);
-                        if (std::find(undesired.begin(), undesired.end(), subject_id) != undesired.end()) {
+                        auto& undesirables = school_class.undesirables.at(day).at(period);
+                        if (std::find(undesirables.begin(), undesirables.end(), subject_id) != undesirables.end()) {
                             soft_constraints.emplace_back(50 * var);
                         }
                         // Preferred
-                        auto preferred = school_class.preferred.at(day).at(period);
-                        if (!preferred.has_value()) {
-                            continue;
-                        } else if (preferred.value() == subject_id) {
+                        auto preferences = school_class.preferences.at(day).at(period);
+                        if (std::find(preferences.begin(), preferences.end(), subject_id) != preferences.end()) {
                             soft_constraints.emplace_back(-50 * var);
                         }
                     }

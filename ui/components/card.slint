@@ -5,7 +5,6 @@ import { Note } from "text.slint";
 
 export component Card inherits Rectangle {
     background: Theme.current.surface;
-
     border-radius: Style.current.card-radius;
     border-width: Style.current.border;
     border-color: Theme.current.border;
@@ -52,10 +51,21 @@ export component ClickableCard inherits Rectangle {
     in-out property <string> text;
 
     callback clicked();
+    callback right-click();
+    callback left-click();
 
     TouchArea {
         clicked => {
             root.clicked();
+        }
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.up && self.mouse-x >= 0px && self.mouse-x <= self.width && self.mouse-y >= 0px && self.mouse-y <= self.height) {
+                if (event.button == PointerEventButton.right) {
+                    right-click();
+                } else if event.button == PointerEventButton.left {
+                    left-click();
+                }
+            }
         }
     }
     VerticalLayout {

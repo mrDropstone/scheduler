@@ -14,11 +14,18 @@ export struct Teacher {
     ],
 }
 
+export struct LessonLayout {
+    subject: string,
+    day: int,
+    period: int,
+}
 export struct Class {
     name: string,
     days: string,
     max-periods: string,
     max-difficulty: string,
+    preferences: [LessonLayout],
+    undesirables: [LessonLayout],
     info: [
         {subject: string, teachers: [string], lessons: int}
     ],

@@ -1,10 +1,10 @@
 import { VerticalBox, ListView, Button } from "std-widgets.slint";
-import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, ClickableCard, Title, SwitchButton, ActionButton } from "../components/index.slint";
+import { HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName, ClickableCard, Title, Muted, Note, SwitchButton, ActionButton } from "../components/index.slint";
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
 import { AppData } from "../state.slint";
 import { AppAction, AppActions } from "../globals.slint";
-import { TimetableEntry } from "../types.slint";
+import { TimetableEntry, LessonLayout } from "../types.slint";
 
 
 component TimetableRepresent inherits VerticalLayout {
@@ -12,6 +12,7 @@ component TimetableRepresent inherits VerticalLayout {
 
     in-out property <[TimetableEntry]> entry;
     property <int> subentry-index;
+
     FlexboxLayout {
         spacing: 8px;
         cross-axis-line-alignment: start;
@@ -31,19 +32,54 @@ component TimetableRepresent inherits VerticalLayout {
         spacing: Style.current.table-spacing;
         width: Style.current.table-width;
 
-        for day in entry[subentry-index].timetable : VerticalLayout {
+        for day[day-index] in entry[subentry-index].timetable : VerticalLayout {
             spacing: Style.current.table-spacing;
 
-            for period in day : Card {
+            for period[period-index] in day : ClickableCard {
+                property <bool> is-preferred: false;
+                width: 100px;
+                height: 30px;
+
+                background: is-preferred ? Theme.current.surface-2 : Theme.current.green-soft;
+
                 Text {
                     text: period;
                     color: Theme.current.text;
                     font-size: Style.current.muted;
                     overflow: elide;
                 }
+                left-click => {
+                    debug("Added preference");
+                    AppData.classes[subentry-index].preferences.push({subject: period, day: day-index, period: period-index});
+                }
+                right-click => {
+                    AppData.classes[subentry-index].undesirables.push({subject: period, day: day-index, period: period-index});
+                }
             }
         }
     }
+}
+
+export component LessonLayoutDisplay inherits VerticalLayout {
+    in property <[LessonLayout]> layouts;
+
+    for layout in layouts : Card {
+        width: 50px;
+        background: Theme.current.surface-2;
+
+        HorizontalLayout {
+            Muted {
+                text: layout.day;
+            }
+            Muted {
+                text: layout.period;
+            }
+            Note {
+                text: layout.subject;
+            }
+        }
+    }
+    
 }
 
 export component Timetable inherits VerticalBox {
@@ -53,24 +89,22 @@ export component Timetable inherits VerticalBox {
         padding-right: 0px;
 
         Title {
-            title-text: "Timetable";
+            title-text: "Расписание";
         }
         Flickable {
             height: 100%;
             width: 100%;
-            content-height: 2000px;
 
             VerticalBox {
                 width: 100%;
                 spacing: Style.current.spacing-sm; 
                 padding-top: Style.current.card-padding-top;
+                property <int> part: 0;
+                property <int> selected-class-index: -1;
 
                 Card {
                     width: (parent.width - 40px);
                     x: (parent.width - self.width) / 2;
-
-                    property <int> part: 0;
-                    property <int> class-index: -1;
 
                     Card {
                         height: 60px;
@@ -135,6 +169,24 @@ export component Timetable inherits VerticalBox {
                         clicked => {
                             AppActions.trigger(AppAction.ImportTimetable);
                         }
+                    }
+                }
+                CardWithName {
+                    width: (parent.width - 40px);
+                    x: (parent.width - self.width) / 2;
+                    name: "Коррекции";
+                    
+                    Muted {
+                        text: "pinned:";
+                    }
+                    LessonLayoutDisplay {
+                        layouts: AppData.classes[selected-class-index].preferences;
+                    }
+                    Muted {
+                        text: "excluded:";
+                    }
+                    LessonLayoutDisplay {
+                        layouts: AppData.classes[selected-class-index].undesirables;
                     }
                 }
             }
