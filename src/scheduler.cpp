@@ -5,7 +5,6 @@
 #include <iostream>
 #include "nlohmann/json.hpp"
 #include "nlohmann/json_fwd.hpp"
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -13,19 +12,11 @@
 #include "ortools/sat/cp_model_solver.h"
 #include "csv.hpp"
 #include "scheduler.hpp"
+#include "utils.hpp"
 
 using nlohmann::json;
 
 namespace Scheduler {
-std::string multiply_string(const std::string& string, int times) {
-    std::string result;
-    for (int i = 0; i < times; i++) {
-        result += string;
-    }
-    return result;
-}
-
-
 Constraints::Class::Class(const std::string& name) : name(name) {}
 Constraints::Class::Class() {}
 
@@ -68,7 +59,6 @@ json Constraints::to_json() const {
     }
     return result;
 }
-
 int Constraints::get_subject_id(const std::string& name) const {
     return std::distance(subjects.begin(), std::find_if(subjects.begin(), subjects.end(), [name](const Subject& subject) {
             return name == subject.name;
@@ -165,9 +155,54 @@ Constraints extract_constraints(const json& data) {
 }
 
 
-CSV Timetable::to_csv() const {
-    const std::vector<std::string> kDays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+const std::vector<std::string> kDays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
 
+Timetable::Timetable() {}
+Timetable::Timetable(const CSV& csv) {
+    // TODO : this
+    for (int row = 0; row < csv.size_y(); row++) {
+        auto it = std::find(kDays.begin(), kDays.end(), csv.at(1, row));
+        if (it == kDays.end()) {
+            continue;
+        }
+        int day = std::distance(kDays.begin(), it);
+
+        const std::string& class_name = csv.at(0, row);
+        auto class_it = std::find_if(classes.begin(), classes.end(), [class_name](const Timetable::Class& school_class) {
+            return class_name == school_class.name;
+        });
+
+        if (class_it == classes.end()) {
+            classes.emplace_back();
+            class_it = --classes.end();
+        }
+        class_it->name = class_name;
+        class_it->timetable.resize(day + 1);
+        int period = std::stoi(csv.at(2, row));
+        class_it->timetable.at(day).resize(period + 1);
+        auto subject_it = std::find(subjects.begin(), subjects.end(), csv.at(3, row));
+        if (subject_it == subjects.end()) {
+            subjects.emplace_back(csv.at(3, row));
+            subject_it = --subjects.end();
+        }
+        class_it->timetable.at(day).at(period) = std::distance(subjects.begin(), subject_it);
+
+        continue;
+        std::vector<std::string_view> views = slice_by(csv.at(4, row).c_str(), ';');
+        for (auto teacher_name : views) {
+            auto teacher_it = std::find_if(teachers.begin(), teachers.end(), [teacher_name](const Teacher& teacher) {
+                return teacher_name == teacher.name;
+            });
+            if (teacher_it == teachers.end()) {
+                teachers.emplace_back(Teacher{std::string(teacher_name)});
+                teacher_it = --teachers.end();
+            }
+        }
+    }
+}
+
+
+CSV Timetable::to_csv() const {
     CSV csv;
     csv.resize(4, 0);
     for (const auto& school_class : classes) {

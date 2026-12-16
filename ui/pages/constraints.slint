@@ -3,7 +3,7 @@ import { AppActions, AppAction } from "../globals.slint";
 import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
 import {
     HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName,
-    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted, Note
+    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted, Note, Select
 } from "../components/index.slint";
 import { Theme } from "../theme.slint";
 import { Style } from "../style.slint";
@@ -246,6 +246,10 @@ component ClassesConfig inherits CardWithName {
                         height: 40px;
 
                         HorizontalLayout {
+                            /*Select {
+                                non-collapsed-height: 30px;
+                                options: AppData.teacher-combo-box;
+                            }*/
                             ComboBox {
                                 model: AppData.teacher-combo-box;
                             }

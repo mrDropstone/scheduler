@@ -32,6 +32,8 @@ private:
     std::shared_ptr<slint::VectorModel<Class>> classes_model = std::make_shared<slint::VectorModel<Class>>();
     Timetable timetable_model; 
 
+    Scheduler::Timetable timetable;
+
 public:
     App() {
         timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
@@ -55,12 +57,16 @@ public:
                 case AppAction::UpdatedTeachers:
                     update_teachers_combo();
                     break;
+                case AppAction::ExportTimetable:
+                    export_timetable(timetable, "output.csv");
+                    break;
                 default:
                     std::cout << "Unexpected callback message.\n" << std::endl;
                     break;
             }
         });
 
+        import_timetable("result.csv");
         std::ifstream source("bench/5.json");
         assert(source.is_open());
         json data = json::parse(source);
@@ -91,6 +97,7 @@ public:
         load_timetable(timetable);
     }
     void load_timetable(const Scheduler::Timetable& timetable) {
+        this->timetable = timetable;
         // TODO : fix this
         //timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
         timetable_model.classes = std::make_shared<slint::VectorModel<TimetableEntry>>();
@@ -216,6 +223,9 @@ public:
         }
     }
 
+    void import_timetable(const std::string& name) {
+        load_timetable(Scheduler::Timetable(parse_csv(name)));
+    }
     void export_timetable(const Scheduler::Timetable& timetable, const std::string& path) {
         std::ofstream output(path);
         assert(output.is_open());

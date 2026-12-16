@@ -108,13 +108,33 @@ export component Timetable inherits VerticalBox {
                         entry <=> AppData.timetable.teachers;
                     }
                 }
-                ActionButton {
-                    text: "генерировать";
-                    width: (parent.width - 40px);
-                    x: (parent.width - self.width) / 2;
+                HorizontalLayout {
+                    x: 20px;
+                    spacing: Style.current.spacing-sm;
 
-                    clicked => {
-                        AppActions.trigger(AppAction.Generate);
+                    ActionButton {
+                        text: "генерировать";
+                        width: 200px;
+
+                        clicked => {
+                            AppActions.trigger(AppAction.Generate);
+                        }
+                    }
+                    ActionButton {
+                        text: "экпортировать";
+                        width: 200px;
+
+                        clicked => {
+                            AppActions.trigger(AppAction.ExportTimetable);
+                        }
+                    }
+                    ActionButton {
+                        text: "ипортировать";
+                        width: 200px;
+
+                        clicked => {
+                            AppActions.trigger(AppAction.ImportTimetable);
+                        }
                     }
                 }
             }

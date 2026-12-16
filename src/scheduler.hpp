@@ -67,9 +67,10 @@ struct Timetable {
     std::vector<Class> classes;
     std::vector<Teacher> teachers;
 
+    Timetable();
+    Timetable(const CSV& csv);
     CSV to_csv() const;
 };
-
 
 Timetable build_timetable(const Constraints& constraints);
 }
