@@ -292,13 +292,14 @@ Timetable build_timetable(const Constraints& constraints) {
                     for (int period = 0; period < school_class.max_periods; period++) {
                         auto& teacher_ids = school_class.teachers.at(subject_id);
                         bool is_unavailable = false;
-                        for (auto& teacher_id : teacher_ids) {
+                        /*for (auto& teacher_id : teacher_ids) {
                             auto& unavailability = constraints.teachers.at(teacher_id).unavailability.at(day);
+                            std::cout << "HOM" << std::endl;
                             if (std::find(unavailability.begin(), unavailability.end(), period) != unavailability.end()) {
                                 is_unavailable = true;
                                 break;
                             }
-                        }
+                        }*/
                         if (is_unavailable) {
                             timeslot.at(day).emplace_back(cp_model.FalseVar());
                             exactly_one.emplace_back(cp_model.FalseVar());
@@ -310,11 +311,13 @@ Timetable build_timetable(const Constraints& constraints) {
                         for (auto& teacher_id : teacher_ids) {
                             teacher_booking.at(teacher_id).booking.at(day).at(period).emplace_back(var);
                         }
+                        continue;
                         // Undesired
                         auto& undesirables = school_class.undesirables.at(day).at(period);
                         if (std::find(undesirables.begin(), undesirables.end(), subject_id) != undesirables.end()) {
                             soft_constraints.emplace_back(50 * var);
                         }
+                        std::cout << "E" << std::endl;
                         // Preferred
                         auto preferences = school_class.preferences.at(day).at(period);
                         if (std::find(preferences.begin(), preferences.end(), subject_id) != preferences.end()) {

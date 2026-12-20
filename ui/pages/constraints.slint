@@ -1,4 +1,4 @@
-import { Subject, Teacher } from "../types.slint";
+import { Subject, Teacher, LessonLayout } from "../types.slint";
 import { AppActions, AppAction } from "../globals.slint";
 import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
 import {
@@ -230,11 +230,11 @@ component ClassesConfig inherits CardWithName {
             }
             for info[info-index] in class.info : HorizontalLayout {
                 spacing: Style.current.spacing-sm;
-                combo-box := ComboBox {
-                    width: 100px;
-                    model: AppData.subject-combo-box;
-                    current-index: 0;
+                select := Select {
+                    options: AppData.subject-combo-box;
+                    selected <=> info.subject;
                 }
+
                 Note {
                     text: "учителя:";
                 }
@@ -246,16 +246,13 @@ component ClassesConfig inherits CardWithName {
                         height: 40px;
 
                         HorizontalLayout {
-                            /*Select {
-                                non-collapsed-height: 30px;
+                            Select {
                                 options: AppData.teacher-combo-box;
-                            }*/
-                            ComboBox {
-                                model: AppData.teacher-combo-box;
+                                selected <=> teacher;
                             }
                             Cross {
                                 clicked => {
-                                    AppData.classes[class-index].info[info-index].teachers.remove(info-index);
+                                    AppData.classes[class-index].info[info-index].teachers.remove(index);
                                 }
                             }
                         }
@@ -276,7 +273,7 @@ component ClassesConfig inherits CardWithName {
                 width: 200px;
                 text: "+ Добавить предмет";
                 clicked => {
-                    AppData.classes[class-index].info.push({});
+                    AppActions.trigger(AppAction.CreateClass);
                 }
             }
         }
@@ -293,19 +290,136 @@ component ClassesConfig inherits CardWithName {
     }
 }
 
+
+component ListRow inherits Rectangle {
+    in property <string> subject;
+    in property <int> day;
+    in property <int> period;
+    in property <color> accent;
+
+    callback delete-clicked();
+
+    height: 40px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.current.border;
+    background: row-touch.has-hover ? Theme.current.surface-3 : Theme.current.surface-2;
+
+    Rectangle {
+        x: 0;
+        y: 6px;
+        width: 3px;
+        height: parent.height - 12px;
+        border-radius: 2px;
+        background: root.accent;
+    }
+
+    HorizontalLayout {
+        x: 10px;
+        y: 0;
+        width: parent.width - 10px;
+        spacing: 8px;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+
+            Text {
+                text: root.subject;
+                color: Theme.current.text;
+                font-size: Style.current.muted;
+                overflow: elide;
+            }
+            Text {
+                text: "Day " + (root.day + 1) + " · Period " + (root.period + 1);
+                color: Theme.current.faint;
+                font-size: 11px;
+                overflow: elide;
+            }
+        }
+
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            background: del-touch.has-hover ? Theme.current.red-soft : transparent;
+
+            Path {
+                x: (parent.width - 12px) / 2;
+                y: (parent.height - 12px) / 2;
+                width: 12px;
+                height: 12px;
+                viewbox-width: 24;
+                viewbox-height: 24;
+                commands: "M6 6l12 12M6 18L18 6";
+                stroke: Theme.current.red;
+                stroke-width: 2px;
+            }
+
+            del-touch := TouchArea {
+                clicked => { root.delete-clicked(); }
+            }
+        }
+    }
+
+    row-touch := TouchArea {
+        // hover styling only
+    }
+}
+
+component PreferenceList inherits VerticalLayout {
+    in property <string> title;
+    in property <[LessonLayout]> items;
+    in property <color> accent;
+
+    callback delete-index(int);
+
+    spacing: 6px;
+
+    Text {
+        text: root.title + "  (" + root.items.length + ")";
+        color: Theme.current.muted;
+        font-size: Style.current.muted;
+        font-weight: 600;
+    }
+
+    if root.items.length == 0 : Rectangle {
+        height: 56px;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.current.border-faint;
+        Text {
+            text: "Empty";
+            color: Theme.current.faint;
+            font-size: Style.current.muted;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+
+    for item[i] in root.items : ListRow {
+        subject: item.subject;
+        day: item.day;
+        period: item.period;
+        accent: root.accent;
+        delete-clicked => { root.delete-index(i); }
+    }
+}
+
+
+component LessonLayoutConfig inherits PreferenceList {
+    
+}
+
 export component Constraints inherits VerticalBox {
     height: 100%;
     width: 100%;
     padding-right: 0px;
 
-    Title {
-        title-text: "Ограничения";
-    }
     Flickable {
         height: 100%;
         width: 100%;
-        content-height: 2000px;
-        content-width: self.width;
 
         VerticalBox {
             width: 100%;
@@ -316,6 +430,7 @@ export component Constraints inherits VerticalBox {
             SubjectConfig {}
             TeacherConfig {}
             ClassesConfig {}
+            LessonLayoutConfig {}
         }
     }
 }

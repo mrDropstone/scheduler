@@ -1,58 +1,126 @@
 import { Theme } from "../theme.slint";
-import { Card } from "card.slint";
+import { Style } from "../style.slint";
+import { ScrollView } from "std-widgets.slint";
 
-export component Select inherits Card {
+component SelectItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> is-selected;
+    callback clicked();
+
+    height: 36px;
+    border-radius: 6px;
+    background: is-selected ? Theme.current.accent-soft
+              : touch.has-hover ? Theme.current.surface-3
+              : transparent;
+
+    Text {
+        x: 12px;
+        y: 0;
+        width: root.is-selected ? parent.width - 40px : parent.width - 24px;
+        height: parent.height;
+        text: root.text;
+        color: root.is-selected ? Theme.current.accent : Theme.current.text;
+        vertical-alignment: center;
+        horizontal-alignment: left;
+        font-weight: root.is-selected ? 600 : 400;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Select {
     in property <[string]> options;
-    in property <length> non-collapsed-height: 40px;
-    in-out property <int> selected-id;
-    property <bool> is-collapsed: true;
-    z: 10;
-    border-radius: 5px;
-    border-width: 1px;
-    width: 100px;
-    height: is-collapsed ? non-collapsed-height : 40px * (options.length + 0.5);
-    border-color: black;
+    in-out property <string> selected;
+    property <bool> popup-visible: popup.is-open;
 
-    TouchArea {
-        clicked => {
-            is-collapsed = false;
+    callback selected-changed(string);
+
+    width: 240px;
+    height: 40px;
+
+    popup := PopupWindow {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: min(root.options.length * 36px + 8px, 280px);
+        close-policy: PopupClosePolicy.close-on-click-outside;
+
+
+        Rectangle {
+            background: Theme.current.surface;
+            border-width: 1px;
+            border-color: Theme.current.border-strong;
+            border-radius: 8px;
+            clip: true;
+
+            drop-shadow-blur: 12px;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-color: Theme.current.text.with-alpha(0.15);
+
+            ScrollView {
+                x: 4px;
+                y: 4px;
+                width: parent.width - 8px;
+                height: parent.height - 8px;
+
+                VerticalLayout {
+                    for item[idx] in root.options: SelectItem {
+                        text: item;
+                        is-selected: item == root.selected;
+                        clicked => {
+                            root.selected = item;
+                            root.selected-changed(item);
+                            popup.close();
+                        }
+                    }
+                }
+            }
         }
     }
 
-    if !is-collapsed : VerticalLayout {
-        height: parent.height;
-        spacing: 5px;
-        alignment: center;
+    Rectangle {
+        x: 0;
+        y: 0;
+        border-radius: Style.current.action-radius;
 
-        Rectangle {
-            width: 100px;
-            height: 30px;
-            border-color : black;
-            border-radius: 5px;
-            border-width: 1px;
+        property <bool> hovering: touch.has-hover;
+        property <bool> is-open: popup-visible;
+        background: self.hovering ? Theme.current.hover : Theme.current.surface-2;
+        border-width: 1px;
+        border-color: self.is-open ? Theme.current.accent-border : Theme.current.border;
 
-            Text {
-                text: options[selected-id];
-            }
-            TouchArea {
-                clicked => {
-                    is-collapsed = false;
-                }
-            }
+        Text {
+            x: 12px;
+            y: 0;
+            width: parent.width - 40px;
+            height: parent.height;
+            text: root.selected != "" ? root.selected : "Select…";
+            color: root.selected != "" ? Theme.current.text : Theme.current.faint;
+            vertical-alignment: center;
+            horizontal-alignment: left;
+            overflow: elide;
         }
-        for option[id] in options : Rectangle {
-            width: 100px;
-            height: 30px;
-            Text {
-                text: option;
-            }
-            TouchArea {
-                clicked => {
-                    selected-id = id;
-                    is-collapsed = true;
-                }
+
+        Path {
+            x: parent.width - 26px;
+            y: (parent.height - 14px) / 2;
+            width: 14px;
+            height: 14px;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: "M6 9l6 6 6-6";
+            stroke: Theme.current.muted;
+            stroke-width: 2px;
+            transform-rotation: is-open ? 180deg : 0deg;
+        }
+
+        touch := TouchArea {
+            clicked => {
+                if popup-visible { popup.close(); } else { popup.show(); }
             }
         }
     }
 }
-

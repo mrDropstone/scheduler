@@ -1,0 +1,10 @@
+- fix constraint loading and getting
+- fix constraint scrolling
+- add lesson layouts to constraints
+- fix lesson layouts
+- make constraint importing from .csv
+- make constraint exporting
+- make history
+- finish Select
+- add modes
+- add messages

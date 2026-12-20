@@ -1,0 +1,33 @@
+import { Theme } from "../theme.slint";
+
+export component ThemeSwitcher inherits Rectangle {
+    out property <string> mode: is-dark ? "dark" : "light";
+
+    property <bool> is-dark: Theme.current == Theme.dark;
+
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    background: touch.has-hover ? Theme.current.hover : Theme.current.surface-2;
+
+    Path {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 25px;
+        height: 25px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: Theme.current.muted;
+        stroke-width: 2px;
+
+        commands: root.is-dark
+            ? "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z"
+            : "M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z";
+    }
+
+    touch := TouchArea {
+        clicked => {
+            Theme.current = root.is-dark ? Theme.light : Theme.dark;
+        }
+    }
+}
