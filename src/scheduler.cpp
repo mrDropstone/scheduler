@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <fstream>
 #include <cassert>
 #include <iterator>
 #include <map>
@@ -223,6 +224,25 @@ CSV Timetable::to_csv() const {
     return csv;
 }
 
+
+Timetable import_timetable(const std::string& name) {
+    return Scheduler::Timetable(parse_csv(name));
+}
+void export_timetable(const Scheduler::Timetable& timetable, const std::string& path) {
+    std::ofstream output(path);
+    assert(output.is_open());
+    output << timetable.to_csv().dump();
+}
+Constraints import_constraints(const std::string& path) {
+    std::ifstream source(path);
+    assert(source.is_open());
+    json data = json::parse(source);
+    return Scheduler::extract_constraints(data);
+}
+
+
+
+
 namespace sat = operations_research::sat;
 
 
@@ -284,7 +304,7 @@ Timetable build_timetable(const Constraints& constraints) {
         // Make lessons
         for (auto& [subject_id, weekly_lessons] : school_class.course) {
             for (int i = 0; i < weekly_lessons; i++) {
-                // Create slot table
+                // Create slot takble
                 std::vector<sat::BoolVar> exactly_one;
                 TimeSlot timeslot(school_class.days, std::vector<sat::BoolVar>());
                 std::vector<sat::BoolVar> day_table;

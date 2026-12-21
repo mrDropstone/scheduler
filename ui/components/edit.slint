@@ -5,7 +5,7 @@ import { VerticalBox } from "std-widgets.slint";
 export component CustomEdit inherits Rectangle {
     height: 30px;
     background: Theme.current.surface;
-    border-radius: 5px;
+    border-radius: Style.current.action-radius;
     border-width: Style.current.border;
     border-color: Theme.current.border;
     in property <InputType> input-type: text;

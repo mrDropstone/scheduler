@@ -1,4 +1,4 @@
-#include "private/slint_models.h"
+#pragma once
 #include "scheduler.hpp"
 #include <cassert>
 #include <memory>
@@ -6,7 +6,6 @@
 #include "main.h"
 
 int slint_string_to_int(const slint::SharedString& string);
-
 
 class App {
 private:
@@ -19,22 +18,17 @@ private:
     std::shared_ptr<slint::VectorModel<slint::SharedString>> teachers_combo_model = std::make_shared<slint::VectorModel<slint::SharedString>>();
     std::shared_ptr<slint::VectorModel<Class>> classes_model = std::make_shared<slint::VectorModel<Class>>();
     Timetable timetable_model; 
-
     Scheduler::Timetable timetable;
 
 public:
     App();
     void generate();
-    void import_timetable(const std::string& name);
-    void export_timetable(const Scheduler::Timetable& timetable, const std::string& path);
-    void import_constraints(const std::string& path);
 
     std::optional<std::string> select_file();
     void create_class();
 
     void update_subjects_combo();
     void update_teachers_combo();
-
 
     void load_timetable(const Scheduler::Timetable& timetable);
     Scheduler::Constraints get_constraints();

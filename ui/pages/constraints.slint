@@ -1,4 +1,4 @@
-import { Subject, Teacher, LessonLayout } from "../types.slint";
+/*import { Subject, Teacher, LessonLayout } from "../types.slint";
 import { AppActions, AppAction } from "../globals.slint";
 import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
 import {
@@ -22,33 +22,31 @@ component SubjectConfig inherits CardWithName {
     VerticalLayout {
         x: 20px;
         width: 100%;
-        spacing: Style.current.spacing-sm;
+        spacing: 10px;
         padding-top: 20px;
 
-        for subject[index] in AppData.subjects: Text {
-            Rectangle {
-                x: 0px;
+        for subject[index] in AppData.subjects: Rectangle {
+            x: 0px;
 
-                HorizontalLayout {
-                    spacing: 20px;
+            HorizontalLayout {
+                spacing: 20px;
 
-                    CustomEdit {
-                        input <=> subject.name;
-                        width: 300px;
-                        changed input => {
-                            AppActions.trigger(AppAction.UpdatedSubjects);
-                        }
+                CustomEdit {
+                    input <=> subject.name;
+                    width: 300px;
+                    changed input => {
+                        AppActions.trigger(AppAction.UpdatedSubjects);
                     }
-                    CustomEdit {
-                        input <=> subject.difficulty;
-                        input-type: number;
-                        width: 100px;
-                    }
-                    Cross {
-                        width: 20px;
-                        clicked => {
-                            AppData.subjects.remove(index);
-                        }
+                }
+                CustomEdit {
+                    input <=> subject.difficulty;
+                    input-type: number;
+                    width: 100px;
+                }
+                Cross {
+                    width: 20px;
+                    clicked => {
+                        AppData.subjects.remove(index);
                     }
                 }
             }
@@ -364,7 +362,6 @@ component ListRow inherits Rectangle {
     }
 
     row-touch := TouchArea {
-        // hover styling only
     }
 }
 
@@ -421,10 +418,640 @@ export component Constraints inherits VerticalBox {
     Flickable {
         height: 100%;
         width: 100%;
+        content-width: self.width;
 
         VerticalBox {
             width: 100%;
             spacing: Style.current.spacing-sm; 
+            padding-top: Style.current.card-padding-top;
+            padding-right: 40px;
+
+            SubjectConfig {}
+            TeacherConfig {}
+            ClassesConfig {}
+            LessonLayoutConfig {}
+        }
+    }
+}*/
+
+
+
+import { Subject, Teacher, LessonLayout } from "../types.slint";
+import { AppActions, AppAction } from "../globals.slint";
+import { VerticalBox, ListView, Button, ComboBox } from "std-widgets.slint";
+import {
+    HorizontalBorder, VerticalBorder, CustomEdit, Card, CardWithName,
+    Title, CustomButton, ActionButton, NamedEdit, Cross, Muted, Note, Select
+} from "../components/index.slint";
+import { Theme } from "../theme.slint";
+import { Style } from "../style.slint";
+import { AppData } from "../state.slint";
+import { AppAction, AppActions } from "../globals.slint";
+
+
+
+component Chip inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback select();
+    callback delete();
+
+    preferred-width: 140px;
+    height: 34px;
+    border-radius: Style.current.action-radius;
+    border-width: 1px;
+    border-color: Theme.current.border;
+    background: selected ? Theme.current.accent-soft : Theme.current.surface-3;
+
+    TouchArea {
+        clicked => { root.select(); }
+        HorizontalLayout {
+            alignment: space-between;
+            padding-left: 12px;
+            padding-right: 4px;
+            padding-top: 5px;
+            spacing: 4px;
+
+            Text {
+                text: root.label;
+                color: selected ? Theme.current.accent : Theme.current.muted;
+                font-size: Style.current.muted;
+                font-weight: selected ? FontWeight.semi-bold : FontWeight.normal;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+
+            Cross {
+                y: 0px;
+                width: 14px;
+                clicked => { root.delete(); }
+            }
+        }
+    }
+}
+
+component ChipInput inherits Rectangle {
+    in property <string> placeholder;
+    callback accepted(string);
+
+    preferred-width: 140px;
+    height: 34px;
+    border-radius: Style.current.action-radius;
+    border-width: 1px;
+    border-color: Theme.current.border-strong;
+    background: Theme.current.surface;
+
+    TextInput {
+        x: 12px;
+        y: 0;
+        width: parent.width - 24px;
+        height: parent.height;
+        color: Theme.current.text;
+        font-size: Style.current.muted;
+        vertical-alignment: center;
+
+        accepted => {
+            if self.text != "" {
+                root.accepted(self.text);
+                self.text = "";
+            }
+        }
+    }
+}
+
+
+
+component SubjectConfig inherits CardWithName {
+    in-out property <int> subject_index: -1;
+
+    name: "Предметы";
+    description: "имена предметов, сложности СанПиН";
+
+    HorizontalBorder { x: 0px; width: parent.width; }
+
+    VerticalLayout {
+        x: 20px;
+        width: 100%;
+        spacing: 14px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+
+        FlexboxLayout {
+            spacing: 8px;
+            cross-axis-line-alignment: start;
+
+            for subject[index] in AppData.subjects : Chip {
+                label: subject.name;
+                selected: index == root.subject_index;
+                select => { root.subject_index = index; }
+                delete => {
+                    AppData.subjects.remove(index);
+                    root.subject_index = 0;
+                }
+            }
+
+            ChipInput {
+                placeholder: "+ предмет";
+                accepted(name) => {
+                    AppData.subjects.push({});
+                    AppData.subjects[AppData.subjects.length - 1].name = name;
+                    root.subject_index = AppData.subjects.length - 1;
+                }
+            }
+        }
+
+        if root.subject_index >= 0 && root.subject_index < AppData.subjects.length : Rectangle {
+            border-radius: Style.current.action-radius;
+            border-width: 1px;
+            border-color: Theme.current.border;
+            background: Theme.current.surface-2;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+
+                    Text {
+                        y: 5px;
+                        text: "Название";
+                        color: Theme.current.muted;
+                        font-size: Style.current.muted;
+                        font-weight: 600;
+                    }
+
+                    CustomEdit {
+                        property <int> watched-index: root.subject_index;
+                        input: AppData.subjects[root.subject_index].name;
+                        width: 260px;
+
+                        edited => {
+                            AppData.subjects[root.subject_index].name = self.input;
+                            AppActions.trigger(AppAction.UpdatedSubjects);
+                        }
+                        changed watched-index => {
+                            self.input = AppData.subjects[root.subject_index].name;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+
+                    Text {
+                        y: 5px;
+                        text: "Сложность";
+                        color: Theme.current.muted;
+                        font-size: Style.current.muted;
+                        font-weight: 600;
+                    }
+
+                    CustomEdit {
+                        property <int> watched-index: root.subject_index;
+                        input: AppData.subjects[root.subject_index].difficulty;
+                        input-type: number;
+                        width: 96px;
+
+                        edited => {
+                            AppData.subjects[root.subject_index].difficulty = self.input;
+                        }
+                        changed watched-index => {
+                            self.input = AppData.subjects[root.subject_index].difficulty;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// Teachers — chips + panel (same shape as before, restyled)
+// ============================================================
+
+component TeacherConfig inherits CardWithName {
+    in-out property <int> teacher_index: -1;
+
+    name: "Учителя";
+    description: "имена и занятость";
+
+    HorizontalBorder { x: 0px; width: parent.width; }
+
+    VerticalLayout {
+        x: 20px;
+        width: 100%;
+        spacing: 14px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+
+        FlexboxLayout {
+            spacing: 8px;
+            cross-axis-line-alignment: start;
+
+            for teacher[index] in AppData.teachers : Chip {
+                label: teacher.name;
+                selected: index == root.teacher_index;
+                select => { root.teacher_index = index; }
+                delete => {
+                    AppData.teachers.remove(index);
+                    root.teacher_index = 0;
+                }
+            }
+
+            ChipInput {
+                placeholder: "+ учитель";
+                accepted(name) => {
+                    AppData.teachers.push({ name: name, unavailability: [] });
+                    root.teacher_index = AppData.teachers.length - 1;
+                }
+            }
+        }
+
+        if root.teacher_index >= 0 && root.teacher_index < AppData.teachers.length : Rectangle {
+            border-radius: Style.current.action-radius;
+            border-width: 1px;
+            border-color: Theme.current.border;
+            background: Theme.current.surface-2;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+
+                    Text {
+                        y: 5px;
+                        text: "Имя:";
+                        color: Theme.current.text;
+                        font-size: Style.current.text;
+                        changed text => {
+                            AppActions.trigger(AppAction.UpdatedTeachers);
+                        }
+                    }
+
+                    CustomEdit {
+                        property <int> john-watching-index: root.teacher_index;
+                        input: AppData.teachers[root.teacher_index].name;
+                        width: 200px;
+                        height: 40px;
+
+                        edited => {
+                            AppData.teachers[root.teacher_index].name = self.input;
+                        }
+                        changed john-watching-index => {
+                            self.input = AppData.teachers[root.teacher_index].name
+                        }
+                    }
+                }
+
+                if false : Text {
+                    text: "Занятость:";
+                    color: Theme.current.text;
+                    font-size: Style.current.text;
+                }
+                if false : Card {
+                    width: 90%;
+                    height: 200px;
+                    for day[day] in AppData.teachers[root.teacher-index].unavailability : HorizontalLayout {
+                        for period[period] in day : VerticalLayout {
+                            Card {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// Classes — chips + panel
+// ============================================================
+
+component ClassesConfig inherits CardWithName {
+    in-out property <int> class_index: -1;
+
+    name: "Классы";
+    description: "имена, курс, учителя";
+
+    HorizontalBorder { x: 0px; width: parent.width; }
+
+    VerticalLayout {
+        x: 20px;
+        width: 100%;
+        spacing: 14px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+
+        FlexboxLayout {
+            spacing: 8px;
+            cross-axis-line-alignment: start;
+
+            for class[class-index] in AppData.classes : Chip {
+                label: class.name;
+                selected: class-index == root.class_index;
+                select => { root.class_index = class-index; }
+                delete => {
+                    AppData.classes.remove(class-index);
+                    root.class_index = 0;
+                }
+            }
+
+            ChipInput {
+                placeholder: "+ класс";
+                accepted(name) => {
+                    AppData.classes.push({ name: name, info: [
+                        { subject: "math", lessons: 42 }
+                    ]});
+                    root.class_index = AppData.classes.length - 1;
+                }
+            }
+        }
+
+        if root.class_index >= 0 && root.class_index < AppData.classes.length : Rectangle {
+            border-radius: Style.current.action-radius;
+            border-width: 1px;
+            border-color: Theme.current.border;
+            background: Theme.current.surface-2;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+
+                // ---- Class scalars ----
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+
+                    CustomEdit {
+                        property <int> watched-index: root.class_index;
+                        input: AppData.classes[root.class_index].name;
+                        width: 180px;
+
+                        edited => {
+                            AppData.classes[root.class_index].name = self.input;
+                        }
+                        changed watched-index => {
+                            self.input = AppData.classes[root.class_index].name;
+                        }
+                    }
+
+                    VerticalBorder {}
+
+                    CustomEdit {
+                        property <int> watched-index: root.class_index;
+                        input: AppData.classes[root.class_index].days;
+                        input-type: number;
+                        width: 80px;
+
+                        edited => {
+                            AppData.classes[root.class_index].days = self.input;
+                        }
+                        changed watched-index => {
+                            self.input = AppData.classes[root.class_index].days;
+                        }
+                    }
+
+                    VerticalBorder {}
+
+                    CustomEdit {
+                        property <int> watched-index: root.class_index;
+                        input: AppData.classes[root.class_index].max-periods;
+                        input-type: number;
+                        width: 80px;
+
+                        edited => {
+                            AppData.classes[root.class_index].max-periods = self.input;
+                        }
+                        changed watched-index => {
+                            self.input = AppData.classes[root.class_index].max-periods;
+                        }
+                    }
+
+                    VerticalBorder {}
+
+                    CustomEdit {
+                        property <int> watched-index: root.class_index;
+                        input: AppData.classes[root.class_index].max-difficulty;
+                        input-type: number;
+                        width: 80px;
+
+                        edited => {
+                            AppData.classes[root.class_index].max-difficulty = self.input;
+                        }
+                        changed watched-index => {
+                            self.input = AppData.classes[root.class_index].max-difficulty;
+                        }
+                    }
+                }
+
+                // ---- Courses ----
+                for info[info-index] in AppData.classes[root.class_index].info : HorizontalLayout {
+                    spacing: Style.current.spacing-sm;
+                    alignment: start;
+
+                    Select {
+                        options: AppData.subject-combo-box;
+                        selected <=> info.subject;
+                    }
+
+                    Note {
+                        text: "учителя:";
+                    }
+
+                    FlexboxLayout {
+                        spacing: Style.current.spacing-sm;
+
+                        for teacher[index] in AppData.classes[root.class_index].info[info-index].teachers : Card {
+                            preferred-width: 150px;
+                            height: 40px;
+
+                            HorizontalLayout {
+                                Select {
+                                    options: AppData.teacher-combo-box;
+                                    selected <=> teacher;
+                                }
+                                Cross {
+                                    clicked => {
+                                        AppData.classes[root.class_index].info[info-index].teachers.remove(index);
+                                    }
+                                }
+                            }
+                        }
+                        ActionButton {
+                            preferred-width: 180px;
+                            background: Theme.current.surface;
+                            border-color: Theme.current.border;
+                            text: "+ добавить учителя";
+
+                            clicked => {
+                                AppData.classes[root.class_index].info[info-index].teachers.push("");
+                            }
+                        }
+                    }
+                }
+
+                ActionButton {
+                    width: 200px;
+                    text: "+ Добавить предмет";
+                    clicked => {
+                        AppActions.trigger(AppAction.CreateClass);
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// Corrections (unchanged)
+// ============================================================
+
+component ListRow inherits Rectangle {
+    in property <string> subject;
+    in property <int> day;
+    in property <int> period;
+    in property <color> accent;
+
+    callback delete-clicked();
+
+    height: 40px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.current.border;
+    background: row-touch.has-hover ? Theme.current.surface-3 : Theme.current.surface-2;
+
+    Rectangle {
+        x: 0;
+        y: 6px;
+        width: 3px;
+        height: parent.height - 12px;
+        border-radius: 2px;
+        background: root.accent;
+    }
+
+    HorizontalLayout {
+        x: 10px;
+        y: 0;
+        width: parent.width - 10px;
+        spacing: 8px;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+
+            Text {
+                text: root.subject;
+                color: Theme.current.text;
+                font-size: Style.current.muted;
+                overflow: elide;
+            }
+            Text {
+                text: "Day " + (root.day + 1) + " · Period " + (root.period + 1);
+                color: Theme.current.faint;
+                font-size: 11px;
+                overflow: elide;
+            }
+        }
+
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            background: del-touch.has-hover ? Theme.current.red-soft : transparent;
+
+            Path {
+                x: (parent.width - 12px) / 2;
+                y: (parent.height - 12px) / 2;
+                width: 12px;
+                height: 12px;
+                viewbox-width: 24;
+                viewbox-height: 24;
+                commands: "M6 6l12 12M6 18L18 6";
+                stroke: Theme.current.red;
+                stroke-width: 2px;
+            }
+
+            del-touch := TouchArea {
+                clicked => { root.delete-clicked(); }
+            }
+        }
+    }
+
+    row-touch := TouchArea {
+    }
+}
+
+component PreferenceList inherits VerticalLayout {
+    in property <string> title;
+    in property <[LessonLayout]> items;
+    in property <color> accent;
+
+    callback delete-index(int);
+
+    spacing: 6px;
+
+    Text {
+        text: root.title + "  (" + root.items.length + ")";
+        color: Theme.current.muted;
+        font-size: Style.current.muted;
+        font-weight: 600;
+    }
+
+    if root.items.length == 0 : Rectangle {
+        height: 56px;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.current.border-faint;
+        Text {
+            text: "Empty";
+            color: Theme.current.faint;
+            font-size: Style.current.muted;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+
+    for item[i] in root.items : ListRow {
+        subject: item.subject;
+        day: item.day;
+        period: item.period;
+        accent: root.accent;
+        delete-clicked => { root.delete-index(i); }
+    }
+}
+
+component LessonLayoutConfig inherits CardWithName {
+    name: "Коррекции";
+    PreferenceList {}
+}
+
+
+// ============================================================
+// Page
+// ============================================================
+
+export component Constraints inherits VerticalBox {
+    height: 100%;
+    width: 100%;
+    padding-right: 0px;
+
+    Flickable {
+        height: 100%;
+        width: 100%;
+        content-width: self.width;
+
+        VerticalBox {
+            width: 100%;
+            spacing: Style.current.spacing-sm;
             padding-top: Style.current.card-padding-top;
             padding-right: 40px;
 

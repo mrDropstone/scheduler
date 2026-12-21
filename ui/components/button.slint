@@ -4,9 +4,6 @@ import { Style } from "../style.slint";
 export component CustomButton inherits Rectangle {
     in property <string> text;
     in property <color> bg-color: Theme.current.accent-soft;
-    in property <color> hover-color: Theme.current.accent-hover;
-    in property <color> color-border: Theme.current.accent-soft;
-    in property <color> border-hover-color: Theme.current.accent-hover;
 
     in property <color> text-color: Theme.current.text;
     in property <length> font-size: Style.current.muted;
@@ -18,7 +15,7 @@ export component CustomButton inherits Rectangle {
 
     callback clicked();
 
-    background: touch.has-hover ? root.hover-color : root.bg-color;
+    background: touch.has-hover ? Theme.current.accent-hover : root.bg-color;
 
     animate background {
         duration: 120ms;
@@ -41,6 +38,7 @@ export component CustomButton inherits Rectangle {
     height: 40px;
 }
 
+
 export component SideButton inherits Rectangle {
     border-radius: 5px;
     border-width: Style.current.border;
@@ -48,15 +46,12 @@ export component SideButton inherits Rectangle {
     background: active ? Theme.current.accent-soft : 
     touch.has-hover ? Theme.current.hover : Theme.current.surface;
 
+
     in property <bool> active;
     in property <string> text;
 
     callback clicked();
 
-    animate background {
-        duration: 120ms;
-        easing: ease-out;
-    }
 
     touch := TouchArea {
         clicked => {

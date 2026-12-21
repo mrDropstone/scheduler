@@ -1,7 +1,7 @@
 #include "csv.hpp"
+#include "app.hpp"
 #include <algorithm>
 #include "portable-file-dialogs.h"
-#include "private/slint_models.h"
 #include "scheduler.hpp"
 #include <cassert>
 #include <fstream>
@@ -13,7 +13,6 @@
 #include <tuple>
 #include <string_view>
 #include <charconv>
-#include "app.hpp"
 
 int slint_string_to_int(const slint::SharedString& string) {
     std::string_view s = string;
@@ -58,7 +57,7 @@ App::App() {
             case AppAction::ImportTimetable: {
                 auto file = select_file();
                 if (file) {
-                    import_timetable(file.value());
+                    load_timetable(Scheduler::import_timetable(file.value()));
                 }
                 break;
             }
@@ -68,7 +67,7 @@ App::App() {
         }
     });
 
-    import_constraints("bench/5.json");
+    load_constraints(Scheduler::import_constraints("bench/5.json"));
 
     ui->run();
 }
@@ -80,21 +79,6 @@ void App::generate() {
     std::ofstream output("result.csv");
     output << timetable.to_csv().dump();
     load_timetable(timetable);
-}
-void App::import_timetable(const std::string& name) {
-    load_timetable(Scheduler::Timetable(parse_csv(name)));
-}
-void App::export_timetable(const Scheduler::Timetable& timetable, const std::string& path) {
-    std::ofstream output(path);
-    assert(output.is_open());
-    output << timetable.to_csv().dump();
-}
-void App::import_constraints(const std::string& path) {
-    std::ifstream source(path);
-    assert(source.is_open());
-    json data = json::parse(source);
-    Scheduler::Constraints constraints = Scheduler::extract_constraints(data);
-    load_constraints(constraints);
 }
 
 std::optional<std::string> App::select_file() {

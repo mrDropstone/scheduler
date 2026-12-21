@@ -47,8 +47,6 @@ struct Constraints {
 };
 
 
-Constraints extract_constraints(const json& data);
-
 struct Timetable {
     using SubjectId = int;
     using ClassId = int;
@@ -70,6 +68,11 @@ struct Timetable {
     Timetable(const CSV& csv);
     CSV to_csv() const;
 };
+
+
+Timetable import_timetable(const std::string& name);
+void export_timetable(const Scheduler::Timetable& timetable, const std::string& path);
+Constraints import_constraints(const std::string& path);
 
 Timetable build_timetable(const Constraints& constraints);
 }
