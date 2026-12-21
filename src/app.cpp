@@ -64,10 +64,26 @@ App::App() {
             case AppAction::CreateClass:
                 create_class();
                 break;
+            case AppAction::ExportDB: {
+                    auto file = select_file();
+                    if (!file) {
+                        break;
+                    }
+                    Scheduler::export_constraints(get_constraints(), file.value());
+                    break;
+                }
+            case AppAction::ImportDB: {
+                    auto file = select_file();
+                    if (!file) {
+                        break;
+                    }
+                    load_constraints(Scheduler::import_constraints(file.value()));
+                    break;
+                }
         }
     });
 
-    load_constraints(Scheduler::import_constraints("bench/5.json"));
+    //load_constraints(Scheduler::import_constraints("bench/5.json"));
 
     ui->run();
 }
@@ -163,7 +179,6 @@ void App::load_timetable(const Scheduler::Timetable& timetable) {
     }
 }
 Scheduler::Constraints App::get_constraints() {
-    std::cout << "EMAN" << std::endl;
     Scheduler::Constraints constraints;
     std::ifstream source("bench/5.json");
     assert(source.is_open());
@@ -183,7 +198,6 @@ Scheduler::Constraints App::get_constraints() {
 
         // Ignored unavailability for now
         constraints.teachers.emplace_back(std::move(teacher));
-        std::cout << teacher.name << std::endl;
     }
 
     const auto& classes = app_data.get_classes();
@@ -198,7 +212,6 @@ Scheduler::Constraints App::get_constraints() {
         /*assert(slint_class->preferences != nullptr);
         school_class.preferences.resize(school_class.days);
         school_class.preferences.at(school_class.days).resize(school_class.max_periods);
-        std::cout << "E" << std::endl;
 
         //assert(slint_class->undesirables != nullptr);
         //school_class.undesirables.resize(school_class.days);
@@ -229,7 +242,6 @@ Scheduler::Constraints App::get_constraints() {
             std::vector<int> teacher_ids;
             for (int k = 0; k < slint_teachers->row_count(); k++) {
                 std::string teacher_name(*slint_teachers->row_data(k));
-                std::cout << teacher_name << std::endl;
                 auto teacher_it = std::find_if(constraints.teachers.begin(), constraints.teachers.end(),
                     [teacher_name](const Scheduler::Constraints::Teacher& teacher) {
                         return teacher_name == teacher.name;
@@ -242,7 +254,7 @@ Scheduler::Constraints App::get_constraints() {
         }
         constraints.classes.emplace_back(std::move(school_class));
     }
-    std::cout << constraints.to_json().dump(4) << std::endl;
+    //std::cout << constraints.to_json().dump(4) << std::endl;
 
     return constraints;
 }

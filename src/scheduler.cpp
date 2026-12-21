@@ -239,6 +239,11 @@ Constraints import_constraints(const std::string& path) {
     json data = json::parse(source);
     return Scheduler::extract_constraints(data);
 }
+void export_constraints(const Constraints& constraints, const std::string& path) {
+    std::ofstream output(path);
+    assert(output.is_open());
+    output << constraints.to_json().dump(4);
+}
 
 
 
@@ -314,7 +319,6 @@ Timetable build_timetable(const Constraints& constraints) {
                         bool is_unavailable = false;
                         /*for (auto& teacher_id : teacher_ids) {
                             auto& unavailability = constraints.teachers.at(teacher_id).unavailability.at(day);
-                            std::cout << "HOM" << std::endl;
                             if (std::find(unavailability.begin(), unavailability.end(), period) != unavailability.end()) {
                                 is_unavailable = true;
                                 break;
@@ -337,7 +341,6 @@ Timetable build_timetable(const Constraints& constraints) {
                         if (std::find(undesirables.begin(), undesirables.end(), subject_id) != undesirables.end()) {
                             soft_constraints.emplace_back(50 * var);
                         }
-                        std::cout << "E" << std::endl;
                         // Preferred
                         auto preferences = school_class.preferences.at(day).at(period);
                         if (std::find(preferences.begin(), preferences.end(), subject_id) != preferences.end()) {
@@ -430,7 +433,7 @@ Timetable build_timetable(const Constraints& constraints) {
         return Timetable();
     }
 
-    std::cout << sat::SolutionIntegerValue(response, soft_constraints_sum);
+    //std::cout << sat::SolutionIntegerValue(response, soft_constraints_sum);
 
     Timetable timetable;
     for (auto& subject : constraints.subjects) {

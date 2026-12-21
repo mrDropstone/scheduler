@@ -1,10 +1,11 @@
 import { Constraints } from "pages/constraints.slint";
 import { Timetable } from "pages/timetable.slint";
-import { SideButton, HorizontalBorder } from "components/index.slint";
+import { SideButton, HorizontalBorder, ActionButton } from "components/index.slint";
 import { ThemeSwitcher } from "components/theme-switch.slint";
 
 import { Theme } from "theme.slint";
 import { Style } from "style.slint";
+import { AppActions, AppAction } from "globals.slint";
 
 export { AppAction, AppActions } from "globals.slint";
 export { AppData } from "state.slint";
@@ -48,24 +49,49 @@ export component MainWindow inherits Window {
                     }
 
                     VerticalLayout {
-                        padding-top: 8px;
-                        padding-bottom: 8px;
-                        padding-left: 8px;
-                        padding-right: 8px;
-                        spacing: 4px;
+                        alignment: space-between;
 
-                        SideButton {
-                            horizontal-stretch: 1;
-                            text: "Ограничения";
-                            active: page == Page.constraints;
-                            clicked => { page = Page.constraints; }
+                        VerticalLayout {
+                            padding-top: 8px;
+                            padding-bottom: 8px;
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 4px;
+
+                            SideButton {
+                                horizontal-stretch: 1;
+                                text: "Ограничения";
+                                active: page == Page.constraints;
+                                clicked => { page = Page.constraints; }
+                            }
+
+                            SideButton {
+                                horizontal-stretch: 1;
+                                text: "Расписание";
+                                active: page == Page.timetable;
+                                clicked => { page = Page.timetable; }
+                            }
                         }
+                        VerticalLayout {
+                            padding-top: 8px;
+                            padding-bottom: 8px;
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 4px;
 
-                        SideButton {
-                            horizontal-stretch: 1;
-                            text: "Расписание";
-                            active: page == Page.timetable;
-                            clicked => { page = Page.timetable; }
+                            ActionButton {
+                                text: "Экпортировать";
+                                clicked => {
+                                    AppActions.trigger(AppAction.ExportDB);
+                                }
+                            }
+
+                            ActionButton {
+                                text: "Импортировать";
+                                clicked => {
+                                    AppActions.trigger(AppAction.ImportDB);
+                                }
+                            }
                         }
                     }
                 }

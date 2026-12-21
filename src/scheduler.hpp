@@ -73,6 +73,7 @@ struct Timetable {
 Timetable import_timetable(const std::string& name);
 void export_timetable(const Scheduler::Timetable& timetable, const std::string& path);
 Constraints import_constraints(const std::string& path);
+void export_constraints(const Constraints& constraints, const std::string& path);
 
 Timetable build_timetable(const Constraints& constraints);
 }
