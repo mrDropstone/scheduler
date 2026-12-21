@@ -408,8 +408,9 @@ component PreferenceList inherits VerticalLayout {
 }
 
 
-component LessonLayoutConfig inherits PreferenceList {
-    
+component LessonLayoutConfig inherits CardWithName {
+    name: "Коррекции";
+    PreferenceList {}
 }
 
 export component Constraints inherits VerticalBox {

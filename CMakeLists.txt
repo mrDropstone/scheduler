@@ -30,7 +30,7 @@ FetchContent_MakeAvailable(Slint)
 
 find_package(ortools CONFIG REQUIRED)
 
-add_executable(scheduler src/main.cpp src/csv.cpp src/scheduler.cpp src/utils.cpp)
+add_executable(scheduler src/main.cpp src/csv.cpp src/scheduler.cpp src/utils.cpp src/app.cpp)
 
 slint_target_sources(scheduler ui/main.slint)
 

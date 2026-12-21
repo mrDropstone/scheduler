@@ -6,26 +6,28 @@ import { AppData } from "../state.slint";
 import { AppAction, AppActions } from "../globals.slint";
 import { TimetableEntry, LessonLayout } from "../types.slint";
 
+
 component TimetableCell inherits Rectangle {
     in property <string> label;
-    in property <bool> preferred: false;
-    in property <bool> undesirable;
+    in-out property <bool> preferred: false;
+    in-out property <bool> undesirable: false;
+    in-out property <int> entry-index;
+    in-out property <int> day;
+    in-out property <int> period;
 
-    callback left-click();
-    callback right-click();
 
     width: 100px;
     height: 30px;
     border-radius: 6px;
     border-width: 1px;
 
-    background: root.preferred     ? Theme.current.surface-2
-              : root.undesirable   ? Theme.current.red-soft
-              : Theme.current.green-soft;
+    background: preferred     ? Theme.current.green-soft
+              : undesirable   ? Theme.current.red-soft
+              : Theme.current.surface-2;
 
-    border-color: root.preferred    ? Theme.current.border-strong
-                : root.undesirable  ? Theme.current.red-border
-                : Theme.current.green-border;
+    border-color: preferred    ? Theme.current.green-border
+                : undesirable  ? Theme.current.red-border
+                : Theme.current.border-strong;
 
     Text {
         text: root.label;
@@ -39,8 +41,24 @@ component TimetableCell inherits Rectangle {
     touch := TouchArea {
         pointer-event(event) => {
             if event.kind == PointerEventKind.up {
-                if event.button == PointerEventButton.left  { root.left-click(); }
-                if event.button == PointerEventButton.right { root.right-click(); }
+                if event.button == PointerEventButton.left  {
+                    if preferred {
+                        preferred = false;
+                    } else {
+                        AppData.classes[entry-index].preferences.push({day: day, period: period, subject: label});
+                        preferred = true;
+                    }
+                    undesirable = false;
+                }
+                if event.button == PointerEventButton.right {
+                    if undesirable {
+                        undesirable = false;
+                    } else {
+                        undesirable = true;
+                        AppData.classes[entry-index].undesirables.push({day: day, period: period, subject: label});
+                    }
+                    preferred = false;
+                }
             }
         }
     }
@@ -79,12 +97,9 @@ export component TimetableRepresent inherits VerticalLayout {
 
             for cell[period-index] in day : TimetableCell {
                 label: cell;
-                left-click => {
-                    AppData.classes[entry-index].preferences.push({day: day-index, period: period-index, subject: cell});
-                }
-                right-click => {
-                    AppData.classes[entry-index].undesirables.push({day: day-index, period: period-index, subject: cell});
-                }
+                day: day-index;
+                period: period-index;
+                entry-index: entry-index;
             }
         }
     }

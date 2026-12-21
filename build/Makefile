@@ -348,6 +348,30 @@ slint_generated_main_1.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/slint_generated_main_1.cpp.s
 .PHONY : slint_generated_main_1.cpp.s
 
+src/app.o: src/app.cpp.o
+.PHONY : src/app.o
+
+# target to build an object file
+src/app.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/src/app.cpp.o
+.PHONY : src/app.cpp.o
+
+src/app.i: src/app.cpp.i
+.PHONY : src/app.i
+
+# target to preprocess a source file
+src/app.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/src/app.cpp.i
+.PHONY : src/app.cpp.i
+
+src/app.s: src/app.cpp.s
+.PHONY : src/app.s
+
+# target to generate assembly for a file
+src/app.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/scheduler.dir/build.make CMakeFiles/scheduler.dir/src/app.cpp.s
+.PHONY : src/app.cpp.s
+
 src/csv.o: src/csv.cpp.o
 .PHONY : src/csv.o
 
@@ -472,6 +496,9 @@ help:
 	@echo "... slint_generated_main_1.o"
 	@echo "... slint_generated_main_1.i"
 	@echo "... slint_generated_main_1.s"
+	@echo "... src/app.o"
+	@echo "... src/app.i"
+	@echo "... src/app.s"
 	@echo "... src/csv.o"
 	@echo "... src/csv.i"
 	@echo "... src/csv.s"
