@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 import argparse, json, math, random
 
-SUBJECTS = ["math","english","science","history","geography",
-            "pe","art","music","computing","french"]
+SUBJECTS = ["математика","английский","физика","история","география",
+            "физическая культура","труд","музыка","информатика","французский"]
 
 
 def gen(num_classes, num_subjects, periods, days, lessons_per_class,
@@ -58,7 +58,7 @@ def gen(num_classes, num_subjects, periods, days, lessons_per_class,
     classes = {}
     for c in range(num_classes):
         grade = 6 + c // 6
-        letter = "ABCDEFGH"[c % 6]
+        letter = "АБВГДЕЁЖЗИ"[c % 6]
         name = f"{grade}{letter}"
 
         class_teachers = {subj: [teachers_by_subject[subj][c % len(teachers_by_subject[subj])]]
